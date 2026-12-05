@@ -24,3 +24,14 @@
 - `case_00001` (cmdi, sicuro): analisi iniziale RCE conf. 10 (falso allarme); l'approfondimento conclude "nessuna vulnerabilità" (elenco vuoto, ma conf. 10: la sola confidenza non basta). 8 min 30 s.
 - Stima: 6-8 min a file, 12-16 ore per 120 casi.
 - Regole fissate prima delle esecuzioni complete: (1) verdetto = ultimo rapporto valido, rilevamento se `vulnerability_types` non vuoto e confidenza >= 7; (2) in caso di blocco si rilancia una volta, poi si conta come errore (riportato a parte).
+## 2026-12-04 – Decisione sul campione per Qwen
+- Tempi misurati: 6-8 min a file su CPU, 120 casi = 12-16 ore: non sostenibile.
+- Qwen viene eseguito a "giri" bilanciati da 12 casi (`config/case_order.csv`, generato da `scripts/select_cases.py`), con ordine fissato prima dei risultati. Si completano solo i giri che il tempo consente; analisi qualitativa dei casi. Semgrep e Gemini restano sui 120 casi.
+
+
+
+## 2026-12-05 – Limiti Gemini (livello gratuito, da AI Studio)
+- gemini-3.1-flash-lite: RPM = 15, TPM = 250k, RPD = 500
+- gemini-2.5-flash-lite: RPM = 10, TPM = 250k, RPD = 20
+
+- Stima: 120 casi = circa 250-400 richieste, entro il limite giornaliero di 500 del modello 3.1. Il modello 2.5 (20 al giorno) non e' usabile per le analisi. Limiti non garantiti da Google, letti il 2026-12-05.
