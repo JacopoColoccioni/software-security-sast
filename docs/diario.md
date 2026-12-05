@@ -35,3 +35,7 @@
 - gemini-2.5-flash-lite: RPM = 10, TPM = 250k, RPD = 20
 
 - Stima: 120 casi = circa 250-400 richieste, entro il limite giornaliero di 500 del modello 3.1. Il modello 2.5 (20 al giorno) non e' usabile per le analisi. Limiti non garantiti da Google, letti il 2026-12-05.
+
+## 2026-12-05 – Prova di Vulnhuntr con Gemini (gemini-3.1-flash-lite, `-l gpt`, 3 file)
+- `case_00020`: RCE conf. 10, 2 chiamate, 36 s (corretto). `case_00067`: SQLI conf. 9->10, 2 chiamate, 7 s (corretto). `case_00001` (sicuro): nessuna vulnerabilita', 1 chiamata, 10 s (corretto; conf. 10 con elenco vuoto).
+- Circa 40-50 volte piu' veloce di Qwen locale; circa 1,7 chiamate a file: 120 casi = ~200 richieste, entro il limite di 500 al giorno.
