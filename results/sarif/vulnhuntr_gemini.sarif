@@ -1,0 +1,2003 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Vulnhuntr",
+          "version": "0.1.0 (ead88c5)",
+          "informationUri": "https://github.com/protectai/vulnhuntr",
+          "rules": [
+            {
+              "id": "vulnhuntr/SQLI",
+              "name": "SQLI",
+              "shortDescription": {
+                "text": "SQL injection"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-89"
+                ]
+              }
+            },
+            {
+              "id": "vulnhuntr/XSS",
+              "name": "XSS",
+              "shortDescription": {
+                "text": "Cross-site scripting"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-79"
+                ]
+              }
+            },
+            {
+              "id": "vulnhuntr/SSRF",
+              "name": "SSRF",
+              "shortDescription": {
+                "text": "Server-side request forgery"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-918"
+                ]
+              }
+            },
+            {
+              "id": "vulnhuntr/LFI",
+              "name": "LFI",
+              "shortDescription": {
+                "text": "Local file inclusion"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-22"
+                ]
+              }
+            },
+            {
+              "id": "vulnhuntr/AFO",
+              "name": "AFO",
+              "shortDescription": {
+                "text": "Arbitrary file overwrite"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-22"
+                ]
+              }
+            },
+            {
+              "id": "vulnhuntr/RCE",
+              "name": "RCE",
+              "shortDescription": {
+                "text": "Remote code execution"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-78",
+                  "CWE-94"
+                ]
+              }
+            },
+            {
+              "id": "vulnhuntr/IDOR",
+              "name": "IDOR",
+              "shortDescription": {
+                "text": "Insecure direct object reference"
+              },
+              "properties": {
+                "cwe": [
+                  "CWE-639"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "model": "gemini-3.1-flash-lite",
+        "provider": "gemini",
+        "soglia_confidenza": 7
+      },
+      "results": [
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Server-Side Request Forgery (SSRF) because it directly passes user-supplied input from the 'path_param' route variable to 'urllib.request.urlopen' without any validation or whitelisting. An attacker can control the protocol and target of the outbound request, allowing them to probe internal services, access local files using the 'file://' scheme, or interact with other protocols supported by urllib (e.g., gopher, dict)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00009.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SSRF. The validation logic only checks the hostname extracted by 'urlparse', but it fails to account for how 'requests.get' parses URLs, specifically regarding URL structure (e.g., embedding credentials or using alternative URL formats). By providing an 'Origin' header that exploits how 'urlparse' handles userinfo (e.g., 'https://api.prod.internal@malicious.com'), an attacker can trick the validation into succeeding while causing 'requests.get' to connect to an unauthorized host. Additionally, the application does not validate the path or protocol beyond ensuring they start with http/https, allowing for potential redirection exploitation or smuggling."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00010.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The code uses 'bleach.clean(data)' to sanitize user input. By default, 'bleach' strips all HTML tags except for a safe subset. Because the output is returned as '<div>' + str(processed) + '</div>', the developer is effectively trusting the 'bleach' output to be safe for injection into an HTML template. If a user provides input that is not caught by the default filter, or if the filter is too permissive, XSS can occur. The primary vulnerability here is the pattern of sanitizing raw input and then concatenating it into HTML structure rather than using a proper templating engine that handles auto-escaping."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00015.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a potential Reflected Cross-Site Scripting (XSS) vulnerability. The endpoint accepts a path parameter which is processed by markdown and bleach. While bleach attempts to sanitize the HTML, the final result is passed to render_template_string with the 'safe' filter. If the bleach configuration (which is not explicitly defined in the code) is permissive or if there is an bypass via the markdown conversion, arbitrary HTML/JavaScript could be injected. The null byte truncation attempt is ineffective in modern Python/Flask environments and does not mitigate injection risks. Because the input is rendered as safe, any tag or attribute allowed by bleach could potentially be used for exploitation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00016.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability lies in the usage of 'render_template_string' with user-controlled input marked as '|safe'. Even though 'bleach' sanitizes HTML tags, Jinja2 template expressions (like {{ ... }}) are processed by the template engine BEFORE the HTML is rendered or sanitized. An attacker can inject Jinja2 syntax which will be evaluated by the server. Since the input is directly reflected into the template string, this is a clear Server-Side Template Injection (SSTI) vulnerability leading to RCE."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00016.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via Command Injection. The 'Referer' header is taken from the incoming HTTP request and used directly in a shell command via 'os.system'. Since there is no input validation or sanitization, an attacker can craft a malicious 'Referer' header containing shell operators to escape the 'echo' command and execute arbitrary code on the server host with the privileges of the Flask process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00020.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00026 is vulnerable to an Arbitrary File Deletion (AFD) attack. The application takes raw user input from the request body and concatenates it to a base directory path before passing it to os.unlink(). An attacker can bypass the intended directory confinement by using '..' path traversal sequences. This allows an attacker to delete any file on the filesystem that the web server process has sufficient permissions to delete. This can lead to a Denial of Service (DoS) by deleting critical application files, system configuration files, or session databases."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00026.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection. Despite the use of a regex to whitelist input characters, the inclusion of '#', '-', and '.' in the allowed set allows an attacker to manipulate the SQL statement structure. Specifically, the character '#' is a common SQL comment marker. An attacker can supply a hex-encoded string that, when decoded, injects SQL commands. Because the query is built using direct string concatenation, the 'id' parameter is not properly parameterized, allowing for malicious SQL injection. Even without spaces, some SQL injection techniques can be executed, and further bypasses of the regex might be possible if the database backend interprets these characters in specific ways."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00028.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability is a SQL Injection occurring within the 'BenchmarkTest00030' route. The application incorrectly assumes that doubling double quotes is sufficient to sanitize an identifier for a raw SQL query string in SQLite. Because the input is injected into a context expecting a table name ('SELECT * FROM \"<input>\"'), an attacker can escape the identifier and execute arbitrary SQL commands. This is highly exploitable as it allows access to any table in the database and potentially other commands depending on the database driver's support for stacked queries or specific SQLite features."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00030.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability lies in the usage of render_template_string with a user-supplied variable ('data') rendered through the 'safe' filter. This combination allows for arbitrary template injection. Specifically, an attacker can bypass HTML output encoding and execute server-side Python code using the Jinja2 template engine or inject arbitrary HTML/JS payloads. This is a critical vulnerability that leads to RCE and XSS."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00035.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00035 is vulnerable to Cross-Site Scripting (XSS). The application takes user-supplied data from the URL query parameter 'id' and injects it into a Jinja2 template using the 'safe' filter. By using the 'safe' filter, the developer explicitly instructs Jinja2 to bypass auto-escaping, which is the primary defense against XSS. An attacker can supply a crafted payload in the 'id' parameter (e.g., <script>alert(1)</script>) which will be rendered directly in the user's browser, leading to arbitrary JavaScript execution in the context of the origin."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00035.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE). The '/BenchmarkTest00057' endpoint takes user input from the JSON request body and passes it unsanitized to the Python built-in 'exec()' function via 'compile()'. This allows an attacker to execute arbitrary Python code on the server with the privileges of the application process. There are no security controls in place to restrict the scope or syntax of the executed code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00057.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Arbitrary File Overwrite (AFO). The input 'data' is passed to 'os.path.basename()', which prevents directory traversal outside of the target folder '/var/app/data'. However, an attacker can supply any filename as the body of the POST request. By sending a request to /BenchmarkTest00059, the attacker can overwrite existing files within '/var/app/data' with the static content 'data'. If the directory contains sensitive application files, scripts, or configurations that are later executed or read by the system, this could lead to service disruption or potentially secondary vulnerabilities (e.g., if a script is overwritten and subsequently executed by another process)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00059.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability exists because the application trust the 'filename' attribute provided by the user in a multipart/form-data upload request. The code concatenates this filename directly to a base directory string and calls 'open()'. Since there is no input validation (e.g., stripping directory separators, enforcing allowed characters, or validating that the resulting path is within the intended directory), an attacker can perform path traversal. For example, providing a filename like '../../../../etc/passwd' will cause the application to open and return the contents of the /etc/passwd file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00061.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via command injection. The endpoint '/BenchmarkTest00066' accepts a 'Referer' header, which is then directly concatenated into a shell command executed via 'subprocess.Popen(..., shell=True)'. An attacker can manipulate the 'Referer' header to escape the 'echo' command and execute arbitrary system commands."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00066.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The code contains a high-severity SQL Injection vulnerability. The 'BenchmarkTest00067' function takes user-provided JSON input directly from a POST request and injects it into a SQL query string using string concatenation. Since there is no input validation or parameterization, an attacker can manipulate the SQL query structure to bypass authentication, exfiltrate data, or perform unauthorized operations on the database."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00067.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a clear and critical SQL Injection vulnerability. The 'BenchmarkTest00074' route takes the 'Authorization' header from a user-supplied HTTP request and concatenates it directly into a SQL query string used by SQLAlchemy's 'exec_driver_sql' method. This allows an attacker to inject arbitrary SQL commands. Because the query uses SQLite, an attacker can bypass the intended query logic and perform operations like data exfiltration via 'UNION' statements. There are no input sanitization filters or parameterization techniques implemented, making the exploitation trivial."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00074.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection in the /BenchmarkTest00076 endpoint. The input from the 'field' parameter is concatenated directly into the SQL query executed by db.execute(). Since there is no parameterized query usage and the only sanitization is null-byte removal, an attacker can break out of the single quotes and execute arbitrary SQL commands. This allows for unauthorized data access and manipulation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00076.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection in the /BenchmarkTest00077 endpoint. The 'Authorization' header is treated as a trusted source and is directly concatenated into a raw SQL query statement executed via SQLAlchemy. Since there is no parameterization or input sanitization, an attacker can manipulate the query structure. By injecting payloads like \"' OR '1'='1\", an attacker can alter the query's logic, potentially bypassing authentication or leaking sensitive user information from the database."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00077.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a Reflected Cross-Site Scripting (XSS) vulnerability. The 'X-Forwarded-For' header, which is trusted as user input, is reflected in the HTTP response body without any HTML entity encoding. An attacker can craft a malicious request where the 'X-Forwarded-For' header contains script tags, which the browser will then execute in the context of the application's origin."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00080.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Reflected Cross-Site Scripting (XSS) in the /BenchmarkTest00082 route. The application takes the raw 'Authorization' header provided by the user in the HTTP request and reflects it directly into the HTML response body without any encoding or sanitization. An attacker can supply a malicious script in the Authorization header, which will then be executed in the context of the user's browser."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00082.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application exhibits a critical Remote Code Execution (RCE) vulnerability. The route handler 'BenchmarkTest00093' accepts an arbitrary path parameter from the user, processes it through minimal string cleaning, and immediately passes it to 'eval()'. Because 'eval()' interprets strings as Python expressions, an attacker can supply malicious payloads to execute arbitrary OS commands using modules like 'os' or 'subprocess', or perform other dangerous operations within the context of the server process. No security controls are present to restrict the input, leading to full compromise of the application server."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00093.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection (SQLI) in the 'BenchmarkTest00107' function. The input obtained from the 'session_token' cookie is base64 decoded and immediately used in a raw SQL query string via string concatenation. Because this raw SQL is passed to SQLAlchemy's 'from_statement' method without using binding parameters (e.g., using ':name' placeholder), an attacker can inject malicious SQL commands into the 'session_token' cookie. By base64-encoding an injection string (e.g., \"' OR 1=1--\"), an attacker can bypass the intended query logic to access or manipulate the 'users' table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00107.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) because it directly passes the unsanitized 'User-Agent' HTTP header value into the 'exec()' function. This allows an attacker to execute arbitrary Python code with the privileges of the Flask application process. The 'strip()' method only removes leading/trailing whitespace and does not provide any security protection against malicious code injection."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00110.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Local File Inclusion (LFI). The 'session_token' cookie is treated as a trusted file path component and concatenated directly to the base path '/var/app/data/'. By providing directory traversal sequences such as '../', an attacker can read files outside the intended directory, such as '/etc/passwd' or other system configuration files. There are no input validation or path normalization checks implemented to prevent this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00118.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection because it uses raw string concatenation to construct a database query. Although there is a regex filter ('^[a-zA-Z0-9_.#\\-]+$') intended to sanitize input, it fails to account for the core requirement of parameterization. While the regex successfully blocks the single quote character (preventing simple breakout), the fundamental architectural flaw of concatenating user-controlled data into SQL strings remains dangerous. If the database driver or underlying implementation allows for alternative query manipulation, or if the filter is bypassed via secondary encoding/normalization issues, the application is at risk."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00119.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a severe RCE vulnerability in the 'BenchmarkTest00122' route. The function extracts user-controlled input from a cookie named 'session_token' and passes it directly to the 'exec()' function without any validation or sanitization. An attacker can craft a malicious 'session_token' cookie containing arbitrary Python code, which the server will then execute with its own privileges."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00122.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a clear and direct Remote Code Execution (RCE) vulnerability. User input provided in the JSON body under the 'payload' key is passed directly to the Python 'eval()' function. An attacker can craft a malicious JSON payload to execute arbitrary Python commands on the server hosting the application, leading to full system compromise. The use of 'eval()' on untrusted input is a high-risk security flaw."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00127.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) due to insecure use of 'subprocess.run' with 'shell=True' and unsanitized user input derived from the 'Referer' HTTP header. An attacker can craft a 'Referer' header containing shell metacharacters (e.g., ';', '&', '|') to execute arbitrary system commands on the server."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00129.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application contains an Arbitrary File Overwrite (AFO) vulnerability within the /BenchmarkTest00131 route. Although there is a path validation check using os.path.realpath and a starts-with check, the vulnerability is limited to the directory /var/app/data. An attacker can overwrite any file inside this directory. While the path traversal is restricted, the ability to overwrite files within the application's data directory can lead to data corruption or configuration manipulation if the application relies on those files for logic. The risk level is moderate due to the restricted scope of the file system access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00131.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a path traversal vulnerability mitigated only by a strict regex that excludes the directory separator '/'. The input 'data' is passed to 'Path('/var/app/data/' + str(processed)).write_text('data')'. Since '.' is allowed, an attacker can create files within the '/var/app/data/' directory using relative path components like '..', but cannot traverse to parent directories because '/' is rejected by the regex. The vulnerability allows an attacker to control the filename within the target directory, potentially overwriting existing files if the attacker can guess their names or creating new files to influence application state or perform Denial of Service."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00133.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Arbitrary File Overwrite (AFO) because it performs direct concatenation of user-controlled input into a file path used by the pathlib.Path.write_text() method. There are no path traversal filters or directory white-listing mechanisms in place. An attacker can supply a malicious string containing '..' sequences to write files outside of the intended '/var/app/data/' directory."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00134.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Path Traversal via the 'session_token' cookie. The input is taken directly from the cookie, subjected to minimal formatting (stripping/whitespace checks), and concatenated into an os.unlink() call. By providing a crafted cookie containing directory traversal characters (e.g., ../../etc/passwd), an attacker can cause the application to delete files outside of the intended /var/app/data/ directory. This is a high-severity vulnerability as it allows for unauthorized file deletion, potentially leading to a denial of service or disruption of system configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00136.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Cross-Site Scripting (XSS). The vulnerability exists because the application uses 'render_template_string' with the 'safe' filter. By explicitly marking the output of 'bleach.clean()' as 'safe', the application disables Jinja2's security feature that would normally HTML-escape the output. While 'bleach' is used to sanitize the markdown output, the 'safe' filter creates an execution sink. Furthermore, if 'bleach' is not configured with a strict whitelist, or if there are character encoding edge cases, an attacker could inject malicious payloads that survive the sanitization process and are then rendered raw in the browser."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00147.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via OS Command Injection. The function 'BenchmarkTest00159' takes the 'session_token' cookie value and executes it within an 'os.system' call. An attacker can provide a crafted cookie string like ' ; whoami ; ' to execute arbitrary commands on the host operating system. The application lacks any validation or input sanitization on the cookie value before inclusion in the shell command string."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00159.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The code exhibits a potential SSRF vulnerability. Although the hostname is checked against a strict whitelist ('api.prod.internal' and 'cdn.pycdn.io'), the validation is performed on the parsed 'hostname' attribute. Depending on the version of the Python environment and the behavior of urlparse with malformed inputs, there might be subtle discrepancies between how the application validates the host and how the request library ultimately resolves the destination. Furthermore, while scheme validation prevents standard file:// or gopher:// schemes, the application is highly restricted by its whitelist, making traditional bypasses difficult. The current security posture is strong but relies entirely on the correctness of the hostname extraction by urlparse."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00164.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 7
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint '/BenchmarkTest00165' is vulnerable to Reflected XSS. The application retrieves the 'session_token' cookie and reflects it directly into the HTML response body without any sanitization or escaping. An attacker can craft a request with a malicious 'session_token' cookie containing HTML/JavaScript tags (e.g., <script>alert(1)</script>). Because the Content-Type is 'text/html', the browser will execute the injected script within the context of the application's origin."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00165.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection in the 'BenchmarkTest00171' route. User-supplied input from the 'payload' JSON key is processed and concatenated directly into a raw SQL query executed by 'conn.exec_driver_sql'. An attacker can escape the string literal by injecting a single quote followed by SQL commands, allowing for unauthorized database queries, data exfiltration, or modification. Because the application uses 'sqlite', standard SQLite injection payloads can be used to bypass authentication or probe the database schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00171.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via Command Injection. The function 'BenchmarkTest00174' retrieves user-controlled input from the 'X-Custom-Header' HTTP header. This input is then concatenated into a string executed by the system shell via 'subprocess.Popen(..., shell=True)'. Because there is no sanitization or escaping of shell metacharacters (such as ';', '&', '|', '$()', etc.), an attacker can inject arbitrary shell commands. The partitioning on the null byte does not prevent command injection, as the shell ignores everything after a newline or specific delimiters, but it does nothing to block common command injection payloads."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00174.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a critical Remote Code Execution (RCE) vulnerability in the 'BenchmarkTest00176' route. The vulnerability exists because the application takes the 'User-Agent' HTTP header value from a remote user request and passes it directly into the Python 'exec()' function. Because 'exec()' executes arbitrary string input as Python code, an attacker can craft a 'User-Agent' header containing malicious Python code to execute commands on the server with the privileges of the application process. There are no security controls in place to restrict or sanitize the input."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00176.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Server-Side Request Forgery (SSRF). The endpoint /BenchmarkTest00177 takes a user-supplied 'session_token' cookie and passes it directly to urllib.request.urlopen() without any validation or sanitization (beyond whitespace stripping). This allows an attacker to make the server perform HTTP requests to arbitrary internal or external resources. By supplying schemes like 'file://' or 'gopher://', an attacker can potentially read local files or interact with internal network services that are otherwise protected by the firewall."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00177.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint is vulnerable to Server-Side Request Forgery (SSRF) because the application takes raw input from the HTTP request body and uses it as the destination URL for an outgoing 'requests.get()' call without any validation or sanitization. An attacker can use this to scan internal infrastructure, access sensitive local services (e.g., metadata services on 169.254.169.254), or interact with arbitrary internal network resources. The vulnerability is fully exploitable remotely."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00184.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Server-Side Request Forgery (SSRF) because it takes a user-supplied string from a POST request and passes it directly into the requests.get() function without any validation. An attacker can control the destination of the outgoing HTTP request, enabling them to scan internal networks, access sensitive cloud metadata services (e.g., http://169.254.169.254/latest/meta-data/), or interact with other internal services that trust the server's IP address. The attempt to sanitize the input using a null byte partition is insufficient and does not prevent SSRF attacks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00185.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE). The entry point is the HTTP 'Host' header, which is fetched from the request and passed unfiltered to the 'exec()' function. An attacker can craft a malicious HTTP request with a 'Host' header containing arbitrary Python code, which the server will then execute with the privileges of the application process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00187.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Server-Side Request Forgery (SSRF). The 'BenchmarkTest00188' function reads user-controlled input from the 'X-Custom-Header' header. This input is processed and passed as a hostname to 'socket.create_connection', which opens a raw TCP connection to the destination. Because the application fails to implement any allowlisting or validation on the destination host, an attacker can perform port scanning on internal infrastructure or reach services restricted to the local network (e.g., metadata services)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00188.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) because it takes user-supplied input from the 'Host' HTTP header and passes it to the 'exec()' function. 'exec()' is a powerful Python primitive that executes arbitrary strings as Python code. By crafting a 'Host' header containing malicious Python instructions, an attacker can gain full control over the server environment. This vulnerability is trivial to exploit as there are no filters, input validation, or access controls preventing the execution of arbitrary commands."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00191.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The code implements an SSRF protection mechanism by validating the URL hostname against a strict whitelist. However, the application uses 'requests.get(str(target_url))' where 'target_url' is directly provided by the user via the 'X-Custom-Header' header. While the hostname is constrained to two specific domains, the path, query parameters, and fragments of the URL are not restricted. If either 'api.prod.internal' or 'cdn.pycdn.io' contains an open redirect or a vulnerable endpoint, an attacker can leverage this SSRF to reach internal resources reachable by those servers. The protection is a 'deny-by-default' for hostnames, which is a good practice, but the lack of path sanitization and the reliance on third-party domain safety makes it a potential secondary vector for SSRF."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00193.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 7
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The function BenchmarkTest00194 is vulnerable to arbitrary file deletion because it uses unvalidated user input from the 'X-Forwarded-For' header to construct a path for the os.unlink() function. Although the application attempts to prevent directory traversal via os.path.realpath and a prefix check, it remains possible for an attacker to delete any file within the '/var/app/data' directory. This can lead to denial-of-service conditions or the removal of critical application data/locks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00194.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Reflected Cross-Site Scripting (XSS). User-provided input via the 'User-Agent' HTTP header is reflected directly into the response body within a <div> tag without any output encoding or sanitization. Because the content type is explicitly set to 'text/html', a browser will interpret any HTML or JavaScript tags injected into the 'User-Agent' header. The attempt to mitigate potential issues using partition('\\x00') does not prevent XSS as it only truncates at a null byte, which is insufficient for blocking standard HTML tags like <script>."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00200.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application suffers from Server-Side Template Injection (SSTI) and potentially XSS. The critical flaw is the use of render_template_string with user-provided content passed into a template variable that is marked as |safe. While 'bleach.clean()' attempts to sanitize HTML, it does not prevent template injection if the input can influence the template logic itself. Although the current implementation only passes the variable, the structural use of render_template_string with dynamic data is a known anti-pattern in Flask/Jinja2 when the template string is itself potentially influenced by input (though here the template is static, the |safe filter makes it dangerous). More importantly, if an attacker can bypass 'bleach.clean()', they gain full XSS. Furthermore, because render_template_string is used, if the 'processed' content contains Jinja2 template delimiters (e.g., {{...}}), they will be rendered by the engine. Since the input is first passed through markdown/bleach, an attacker mu"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00206.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to a classic SQL Injection attack. The 'Authorization' header is taken directly from the HTTP request and concatenated into a raw SQL query executed via SQLAlchemy's 'text()' construct. Because there is no sanitization or use of bound parameters, an attacker can manipulate the query logic. For example, by sending an 'Authorization' header containing \"' OR '1'='1\", the attacker can force the query to return all records from the 'users' table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00209.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via OS Command Injection. The vulnerability exists in the BenchmarkTest00215 function, which uses unsanitized user-controlled input (the 'Referer' HTTP header) as part of a shell command executed via subprocess.Popen(..., shell=True). By crafting a malicious Referer header, an attacker can execute arbitrary commands on the underlying host operating system."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00215.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability is a direct Remote Code Execution (RCE) via the eval() function. The user input 'input' from the JSON body is passed into the 'eval()' call without any filtering or validation. An attacker can craft a JSON payload that executes any arbitrary Python code, such as opening a reverse shell, reading local files, or modifying the system state."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00216.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SSRF. Even though the application uses a strict allowlist for the hostname ('api.prod.internal' or 'cdn.pycdn.io'), the code relies on 'socket.create_connection' to establish a raw TCP connection based on the user-provided string. While the hostname is constrained, an attacker might be able to exploit underlying library behaviors or network conditions (such as DNS rebinding if the TTL of the whitelisted records is low) to interact with internal resources or services that accept connections on port 80. The security control uses 'urlparse' and a 're.fullmatch' check, which effectively limits the target to two specific domains, significantly reducing the surface, but the fundamental architecture of allowing a user-controlled URL to trigger a socket connection remains a high-risk SSRF primitive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00225.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a critical RCE vulnerability in the 'BenchmarkTest00230' function. By sending a POST request to this endpoint containing arbitrary Python code (e.g., inside a JSON object or as raw text), the application will evaluate and run that code with the privileges of the Flask process. The use of 'compile()' and 'exec()' on untrusted user input is inherently insecure and allows for full system compromise."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00230.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Arbitrary File Deletion (AFD) due to insufficient validation of user-controlled input in the 'session_token' cookie. The use of 'os.path.basename()' correctly prevents directory traversal outside the target directory '/var/app/data', but it allows the deletion of any file existing within that specific directory. An attacker can supply a malicious filename through the 'session_token' cookie, which the server will then proceed to unlink. This could lead to a Denial of Service (DoS) if critical configuration or temporary files stored in that directory are deleted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00233.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint '/BenchmarkTest00236' is vulnerable to Arbitrary File Deletion via Path Traversal. An attacker can supply a crafted JSON payload where the 'value' field contains directory traversal characters (e.g., '../../etc/passwd'). Because the input is used directly within 'os.unlink', the application will attempt to delete the file at the resolved path. This is a critical security flaw allowing for system instability or potential secondary exploitation by removing configuration files or locks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00236.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to reflected XSS because it reflects unvalidated and unencoded user input from the request body directly into the HTTP response body while setting the Content-Type header to 'text/html'. An attacker can send a malicious payload in the POST body, such as <script>alert(1)</script>, which the browser will execute in the context of the application's origin."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00240.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via OS Command Injection. The vulnerability exists in the BenchmarkTest00243 function, which reads a user-supplied 'session_token' cookie and passes it unsanitized to os.system(). An attacker can terminate the 'echo' command using shell separators (like ';' or '|') and inject arbitrary malicious commands that will be executed with the privileges of the Flask application process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00243.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to an information disclosure/LFI-like vulnerability. While 'os.path.basename()' effectively mitigates directory traversal attacks (preventing '../' navigation), the application blindly trusts user input to select a file from the fixed directory '/var/app/data'. An attacker can access any file present in '/var/app/data' simply by providing the filename as the POST body. This is a form of Arbitrary File Reading within a restricted directory."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00245.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SSRF because the hostname validation uses 're.fullmatch' against the 'parsed.hostname', which correctly limits the domain, but the application relies on the 'requests.get' library to interpret the URL. Since the input to 'requests.get' is the original 'data' string rather than the re-assembled parts from 'parsed', there is a discrepancy between what was validated and what is fetched. If an attacker can craft a URL that passes the regex check but resolves to an internal service, they can perform SSRF. Specifically, if the application environment allows resolution of subdomains for the whitelisted domains, an attacker could point 'attacker.api.prod.internal' to a sensitive internal resource if the regex is bypassed or if internal infrastructure allows it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00254.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 7
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The function BenchmarkTest00261 retrieves user-controlled input via the 'session_token' cookie. This input is then rendered into the HTML template using 'render_template_string'. Crucially, the template utilizes the Jinja2 'safe' filter, which explicitly instructs the templating engine to trust the input and skip HTML entity encoding. As there is no sanitization of the cookie value, an attacker can provide a payload such as <script>alert(1)</script> within the cookie, which will execute in the context of the user's browser when the page is rendered."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00261.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a critical Server-Side Template Injection (SSTI) vulnerability in the 'BenchmarkTest00261' route. By accepting a 'session_token' cookie and rendering it through 'render_template_string' with the '|safe' filter, the application allows an attacker to inject arbitrary Jinja2 template syntax. This enables full Remote Code Execution (RCE) on the server, as the attacker can access the Python 'os' module or other sensitive environment components through template expressions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00261.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to XSS via the 'User-Agent' header. While the code uses bleach for sanitization, it does so after markdown processing. Markdown parsers often output tags that could potentially be misinterpreted or allow for bypasses if the bleach whitelist is too permissive. Furthermore, the application lacks a strong Content Security Policy (CSP), relying only on 'X-Content-Type-Options: nosniff'. If the 'User-Agent' string is crafted to exploit nuances in the markdown parser that the bleach sanitizer doesn't catch or is configured to allow, an attacker can inject malicious HTML or attributes. The primary risk is that the sanitization logic is applied on markdown-generated HTML rather than raw input, creating an impedance mismatch between what the markdown parser generates and what the sanitizer expects."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00266.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The code contains a high-severity Server-Side Request Forgery (SSRF) vulnerability. The application takes raw POST body content from the user and passes it directly into the 'requests.get()' function without any validation or whitelisting. This allows an attacker to force the server to initiate arbitrary network requests. Because 'requests' supports multiple schemes like 'file://', 'http://', 'https://', and others, the attacker can probe internal services (e.g., http://127.0.0.1:8080), access metadata services (e.g., http://169.254.169.254/latest/meta-data/), or interact with internal resources."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00272.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability is a classic Command Injection leading to Remote Code Execution (RCE). The application accepts user input from the 'path_param' URL variable and concatenates it directly into a shell command executed by 'subprocess.run(shell=True)'. An attacker can bypass the echo command by injecting shell operators such as semicolon (;), ampersand (&), or pipes (|) to execute arbitrary system commands with the privileges of the Flask process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00278.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application exhibits a clear XSS vulnerability. The use of render_template_string with the 'safe' filter is a common anti-pattern that renders the previous sanitization efforts (bleach.clean) ineffective against potential template-based attacks or filter bypasses. By passing the output of the sanitization function directly to a template string that marks the content as safe, any tag that managed to pass through or bypass the bleach cleaner will be executed in the user's browser. The risk is high because the template engine is explicitly instructed to treat the input as trusted HTML."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00283.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application suffers from an SSRF vulnerability in the 'BenchmarkTest00286' endpoint. User input from the 'session_token' cookie is used to construct a hostname that is subsequently used in a network connection initiated by 'socket.create_connection()'. Because there is no validation or allowlisting of the target hostname, an attacker can perform port scanning on internal network services or potentially access internal endpoints by manipulating the cookie value to point to internal IP addresses or hostnames."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00286.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application exhibits a critical SQL Injection vulnerability. The 'BenchmarkTest00287' route takes user-controlled input from a form field and directly concatenates it into a raw SQL query executed via SQLAlchemy's 'text()' method. Because the application does not utilize SQLAlchemy's built-in parameterization mechanisms (like bind parameters), an attacker can easily manipulate the query structure. By providing a crafted payload containing SQL syntax (e.g., single quotes to break out of the string literal), an attacker can perform arbitrary operations, including data exfiltration and database destruction. The use of 'str(data)' does not provide any security, as it merely casts the input to a string, offering no protection against malicious SQL injection strings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00287.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The function BenchmarkTest00291 is vulnerable to Server-Side Request Forgery (SSRF). The application takes user-supplied input from the request body without any validation and uses it directly in the requests.get() function. This allows an attacker to make arbitrary HTTP requests from the server to internal or external resources. By passing a URL to the request body, an attacker can bypass firewall rules, scan internal network segments, or access sensitive local files (e.g., via file:// protocol)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00291.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Arbitrary File Overwrite because it directly concatenates untrusted user input ('X-Custom-Header') with a hardcoded directory path ('/var/app/data/') without any sanitization or path normalization. The use of 'pathlib.Path' does not inherently prevent path traversal. By providing '..', an attacker can escape the intended '/var/app/data/' directory and write the string 'data' to any file path the application process has write access to. This can be used to disrupt service, overwrite configuration files, or potentially achieve RCE if, for instance, a Python file in a monitored directory or a configuration file is overwritten."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00292.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00297 is vulnerable to Arbitrary File Overwrite (AFO). The application does not sanitize the 'input' variable extracted from the JSON request body. By supplying sequences like '../', an attacker can break out of the intended directory (/var/app/data/) and overwrite arbitrary files on the filesystem that the application process has write permissions for. This could lead to system configuration changes, log corruption, or code execution if files like authorized_keys or scripts are targeted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00297.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection (SQLI) in the 'BenchmarkTest00306' function. The user-provided input 'field' is taken directly from the request form and concatenated into a SQL statement without any parameterization or escaping. By providing a malicious payload containing single quotes, an attacker can manipulate the structure of the SQL query to bypass authentication, leak sensitive database information, or modify/delete data, depending on the database backend's permissions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00306.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The function 'BenchmarkTest00311' is vulnerable to Arbitrary File Deletion via path traversal. The 'multipart_field' input is concatenated directly with a base directory string, which is then passed to 'os.unlink()'. An attacker can supply a value like '../../../etc/passwd' to delete files outside the intended directory. While the request specifically asks for AFO, this code demonstrates a critical file system vulnerability that allows an attacker to delete system files or application configuration files, potentially facilitating a subsequent AFO or RCE attack if the application relies on file existence for security checks or configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00311.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SSRF through the use of socket.create_connection() with a hostname derived from user input ('Referer' header). Although the application validates the hostname against a whitelist using a regular expression, it is susceptible to DNS Rebinding attacks. An attacker can set up a malicious DNS server that responds with an authorized domain initially and a target internal IP (e.g., 127.0.0.1) on subsequent resolution requests. Since socket.create_connection performs its own DNS resolution, the initial validation check (which uses urlparse/regex) is bypassed as the underlying OS resolution occurs independently. This allows an attacker to probe internal services accessible to the server process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00314.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 8
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Local File Inclusion (LFI) due to insufficient validation of user-controlled input derived from the 'X-Custom-Header' request header. The 'data' variable, which can be directly influenced by a remote attacker, is concatenated to the base file path '/var/app/data/' and passed to 'open()'. Because there are no path normalization, sandboxing, or character filtering (like stripping '../' sequences), an attacker can escape the '/var/app/data/' directory and read any file on the system that the Flask application process has read permissions for."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00316.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a critical RCE sink at 'exec()', but it is guarded by a 'float()' type conversion. Any input provided in the 'Host' header must be convertible to a floating-point number. Because 'float()' only accepts numeric strings, it is impossible to inject arbitrary Python code (which requires characters like letters, parentheses, and operators that are invalid in numeric strings) while passing the 'float()' validation. Consequently, the 'exec()' call receives only a numeric string which, when compiled and executed, evaluates as a no-op expression. The vulnerability is theoretically present due to the use of 'exec()' with user-influenced input, but it is effectively neutralized by the strict type-casting constraint in this specific implementation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00318.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a Reflected Cross-Site Scripting (XSS) vulnerability in the 'BenchmarkTest00322' route. The function extracts user input from the 'Authorization' request header, performs a simple strip operation, and then reflects this input directly into the HTML response body without any HTML escaping or sanitization. An attacker can supply malicious JavaScript in the 'Authorization' header, which will be executed in the context of the user's browser when they access the endpoint. The 'X-Content-Type-Options' header does not mitigate this vulnerability as the content type is correctly interpreted as HTML."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00322.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00323 is vulnerable to OS Command Injection. The application takes untrusted input from the HTTP 'Authorization' header and passes it directly to 'subprocess.run(shell=True)'. An attacker can escape the 'echo' command context by using shell metacharacters like semicolon (;), pipe (|), or ampersand (&) to execute arbitrary commands on the server with the privileges of the application process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00323.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to an Arbitrary File Overwrite (AFO) because the 'data' variable (user input) is used directly to define the file path for a write operation. While the code attempts a path traversal check using 'startswith', the fact that the input is the entire request body allows for unexpected characters or paths to be processed. If an attacker can reach any sub-path of /var/app/data, they can overwrite files. This is particularly dangerous if /var/app/data is improperly configured or contains sensitive application files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00325.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The vulnerability exists because user-controlled input (the 'X-Custom-Header' HTTP header) is passed into the 'render_template_string' function in a Flask application. The template explicitly uses the '|safe' filter, which instructs Jinja2 to bypass HTML auto-escaping. As a result, any HTML tags or JavaScript passed in the header will be rendered directly into the DOM of the response, facilitating a Cross-Site Scripting (XSS) attack."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00332.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Server-Side Request Forgery (SSRF). The 'Referer' header, which is user-controlled, is directly used as the target for an outbound network request via 'urllib.request.urlopen'. Because there is no validation of the input string, an attacker can coerce the server into making requests to internal services, local files, or external infrastructure. The lack of domain or scheme whitelisting allows for complete control over the destination of the outgoing request."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00334.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SSRF because it allows user-controlled input (via the 'X-Custom-Header' HTTP header) to determine the destination of a network connection initiated by 'socket.create_connection'. There is no validation or filtering applied to the 'header_value' before it is parsed and used to initiate a connection. This enables an attacker to force the server to connect to arbitrary internal or external IP addresses and ports, potentially bypassing firewalls, scanning internal services, or attacking services that trust the local network environment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00342.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The code contains a Reflected Cross-Site Scripting (XSS) vulnerability. The application takes raw user input from the 'field' POST parameter and reflects it directly into the HTTP response body inside a '<div>' element. Because the input is not sanitized, encoded, or escaped, an attacker can supply malicious HTML or JavaScript content that the browser will execute. This is a classic injection flaw where user-controlled data is rendered as trusted content by the browser."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00351.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to Remote Code Execution (RCE) via Command Injection in the BenchmarkTest00353 route. The application takes the 'User-Agent' HTTP header value from a remote request and passes it directly to the 'os.system' function. By crafting a malicious 'User-Agent' header containing shell metacharacters, an attacker can escape the 'echo' command and execute arbitrary system commands with the privileges of the application process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00353.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        }
+      ]
+    }
+  ]
+}

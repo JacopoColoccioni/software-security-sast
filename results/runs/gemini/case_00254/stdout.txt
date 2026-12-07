@@ -1,0 +1,107 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00254\case_00254.py
+----------------------------------------
+
+scratchpad:
+  The application at '/BenchmarkTest00254' processes user input from the 
+'session_token' cookie. It performs URL decoding, then uses 'urlparse' to 
+validate the URL scheme and hostname. The regex '[\x00-\x20\\]' attempts to 
+prevent path manipulation or control characters, while 're.fullmatch' enforces 
+a whitelist of allowed hostnames ('api.prod.internal' or 'cdn.pycdn.io'). The 
+decoded cookie value is then passed directly to 'requests.get()'. The 
+vulnerability here is SSRF. Although there is a hostname whitelist, 'urlparse' 
+might behave differently than 'requests.get' regarding how it interprets the 
+URI (e.g., URL encoded characters, subdomains, or credentials). Specifically, 
+'urlparse' might validate one representation, while 'requests.get' might 
+resolve another if not carefully handled. Furthermore, the regex only blocks 
+backslashes and control characters, but does not explicitly prevent other 
+characters that might affect URI parsing in different libraries. The current 
+check relies on 'urlparse' being perfectly aligned with 'requests.get' and the 
+underlying operating system's networking stack.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF). The 
+'BenchmarkTest00254' endpoint accepts an arbitrary URL from a cookie, validates
+it against a restricted hostname list, and passes it to 'requests.get'. The 
+validation logic is prone to bypasses because 'urlparse' and 'requests.get' may
+interpret the URL string differently (e.g., using '@' to trick the hostname 
+parser). Since the application trusts the 'requests.get' call on the provided 
+string after minimal sanitization, an attacker can perform internal network 
+scanning or access metadata services if the URL structure can be manipulated to
+satisfy the regex while still reaching an unintended destination.
+----------------------------------------
+
+poc:
+  To exploit this, an attacker can set the 'session_token' cookie to a URL like
+'https://api.prod.internal@attacker.com'. While 'urlparse' might identify the 
+hostname as 'api.prod.internal' due to the '@' delimiter, depending on the 
+version of 'requests' and the underlying system, the HTTP request might 
+actually be sent to 'attacker.com' or be leveraged to bypass internal 
+firewalls.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application retrieves a cookie 'session_token', unquotes it, and uses it 
+as a URL for a requests.get call. It attempts validation using urlparse and 
+regex. The validation checks for the scheme to be http/https, ensures no 
+backslashes or control characters exist, and checks the hostname against a 
+whitelist ('api.prod.internal' or 'cdn.pycdn.io'). The primary risk is that 
+'requests.get' might follow redirects if not handled, though 
+'allow_redirects=False' is set. However, URL parsing in Python can be bypassed.
+The regex '^(api\.prod\.internal|cdn\.pycdn\.io)$' on 'parsed.hostname' is 
+vulnerable to cases where the hostname ends in the allowed domain but is not 
+equal to it (e.g., 'evil.api.prod.internal'). Furthermore, URL schemes like 
+'http://api.prod.internal@attacker.com' might confuse some parsers, though 
+urlparse usually handles userinfo correctly. The most critical issue is whether
+'parsed.hostname' is sufficient validation against DNS rebinding or if the 
+regex allows subdomains not explicitly intended.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SSRF because the hostname validation uses 
+'re.fullmatch' against the 'parsed.hostname', which correctly limits the 
+domain, but the application relies on the 'requests.get' library to interpret 
+the URL. Since the input to 'requests.get' is the original 'data' string rather
+than the re-assembled parts from 'parsed', there is a discrepancy between what 
+was validated and what is fetched. If an attacker can craft a URL that passes 
+the regex check but resolves to an internal service, they can perform SSRF. 
+Specifically, if the application environment allows resolution of subdomains 
+for the whitelisted domains, an attacker could point 
+'attacker.api.prod.internal' to a sensitive internal resource if the regex is 
+bypassed or if internal infrastructure allows it.
+----------------------------------------
+
+poc:
+  Set the cookie 'session_token' to 'http://api.prod.internal.attacker.com/'. 
+If the internal DNS or network configuration allows, this bypasses the 
+fullmatch regex if it were intended to match subdomains, though here fullmatch 
+is strict. However, testing for normalization bypasses or CRLF injection 
+(though blocked by regex) is recommended. A more direct bypass would be 
+attempting to reach internal services via legitimate subdomains if the company 
+has them misconfigured.
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

@@ -1,0 +1,84 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00061\case_00061.py
+----------------------------------------
+
+scratchpad:
+  The application at '/BenchmarkTest00061' accepts a multipart/form-data POST 
+request containing a file object. The code extracts the 'filename' attribute 
+from the uploaded file object via 'request.files['upload'].filename' and 
+directly concatenates this unsanitized string into a file system path: 
+'/var/app/data/' + str(data). This path is subsequently passed to the built-in 
+'open()' function, allowing an attacker to escape the '/var/app/data/' 
+directory using path traversal sequences (e.g., ../../etc/passwd). This is a 
+clear Local File Inclusion (LFI) vulnerability.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00061' is vulnerable to Local File Inclusion 
+(LFI). The application trusts the 'filename' metadata provided by the multipart
+upload request without any validation or sanitization. By crafting a malicious 
+multipart request where the filename attribute contains path traversal 
+sequences like '../../etc/passwd', an attacker can read arbitrary files from 
+the underlying server's filesystem. The application lacks any directory 
+restriction logic or input filtering, making the exploitation straightforward.
+----------------------------------------
+
+poc:
+  Construct a POST request to '/BenchmarkTest00061' with a multipart/form-data 
+body. Set the filename of the uploaded file to '../../../../etc/passwd'. The 
+application will attempt to open '/var/app/data/../../../../etc/passwd', 
+effectively resolving to '/etc/passwd' and returning its content in the HTTP 
+response.
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - LFI
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application contains a route /BenchmarkTest00061 that accepts a POST 
+request. It retrieves the 'filename' attribute directly from a user-supplied 
+file upload ('request.files['upload'].filename'). This 'upload_name' is then 
+used without any sanitization, validation, or path traversal protection within 
+the 'open()' function to read a file from the directory '/var/app/data/'. By 
+crafting a malicious filename containing path traversal sequences like '../', 
+an attacker can escape the '/var/app/data/' directory and read arbitrary files 
+on the system with the privileges of the application process. This is a classic
+Local File Inclusion (LFI) vulnerability.
+----------------------------------------
+
+analysis:
+  The vulnerability exists because the application trust the 'filename' 
+attribute provided by the user in a multipart/form-data upload request. The 
+code concatenates this filename directly to a base directory string and calls 
+'open()'. Since there is no input validation (e.g., stripping directory 
+separators, enforcing allowed characters, or validating that the resulting path
+is within the intended directory), an attacker can perform path traversal. For 
+example, providing a filename like '../../../../etc/passwd' will cause the 
+application to open and return the contents of the /etc/passwd file.
+----------------------------------------
+
+poc:
+  curl -X POST -F 'upload=@/tmp/test;filename=../../../../etc/passwd' 
+http://target-domain/BenchmarkTest00061
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - LFI
+----------------------------------------
+
+context_code:
+----------------------------------------
+

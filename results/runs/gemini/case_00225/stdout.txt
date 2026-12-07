@@ -1,0 +1,94 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00225\case_00225.py
+----------------------------------------
+
+scratchpad:
+  The application contains a Flask route '/BenchmarkTest00225' that accepts an 
+'Authorization' header. The input is stripped and parsed using urlparse. There 
+is a security check using a regex for the hostname ('api.prod.internal' or 
+'cdn.pycdn.io') and another check for prohibited characters (null bytes, 
+whitespace, backslashes). After passing these checks, the hostname from the 
+user-provided input is passed to 'socket.create_connection'. This is a clear 
+SSRF vulnerability. The regex bypass is potentially possible if the parser and 
+the socket logic handle input differently or if the regex is insufficient. 
+Since the hostname is extracted directly from the user input and passed to a 
+socket connection, an attacker can cause the server to initiate network 
+connections to internal services.
+----------------------------------------
+
+analysis:
+  The endpoint is vulnerable to SSRF. An attacker can control the 
+'Authorization' header, which is then parsed to extract a hostname. Although 
+there is a allow-list check for the hostname, the vulnerability persists 
+because the server performs a network connection (socket.create_connection) to 
+a host chosen by the user. If the infrastructure allows access to internal 
+services via these domain names (or if those domains are resolved to internal 
+IPs), the SSRF can lead to unauthorized internal network reconnaissance or 
+interaction.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00225 -H 'Authorization: 
+http://api.prod.internal'
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application receives an 'Authorization' header from a user via a POST 
+request to '/BenchmarkTest00225'. The code cleans the input, parses it with 
+urlparse, and performs several validation steps. Specifically, it checks that 
+the scheme is 'http' or 'https', checks for invalid characters using a regex, 
+and validates that the hostname matches one of two allowed values 
+('api.prod.internal' or 'cdn.pycdn.io'). If validation passes, it uses the 
+parsed hostname in 'socket.create_connection' to initiate a network connection.
+The vulnerability exists because 'socket.create_connection' is called using the
+hostname extracted from the user-controlled input string, which, while 
+partially validated, could still be susceptible to DNS-based attacks or logic 
+errors if the validation regex is insufficient, though the current validation 
+appears relatively strict. The key issue is that the code performs an active 
+connection ('create_connection') to a user-provided host. While the whitelist 
+is hardcoded, it is a classic SSRF sink.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SSRF. Even though the application uses a 
+strict allowlist for the hostname ('api.prod.internal' or 'cdn.pycdn.io'), the 
+code relies on 'socket.create_connection' to establish a raw TCP connection 
+based on the user-provided string. While the hostname is constrained, an 
+attacker might be able to exploit underlying library behaviors or network 
+conditions (such as DNS rebinding if the TTL of the whitelisted records is low)
+to interact with internal resources or services that accept connections on port
+80. The security control uses 'urlparse' and a 're.fullmatch' check, which 
+effectively limits the target to two specific domains, significantly reducing 
+the surface, but the fundamental architecture of allowing a user-controlled URL
+to trigger a socket connection remains a high-risk SSRF primitive.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00225 HTTP/1.1
+  Host: target-server.com
+  Authorization: http://api.prod.internal
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

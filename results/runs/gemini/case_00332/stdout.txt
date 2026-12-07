@@ -1,0 +1,79 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00332\case_00332.py
+----------------------------------------
+
+scratchpad:
+  The application is a Flask web service with a single endpoint 
+/BenchmarkTest00332. The endpoint reads data from the 'X-Custom-Header' HTTP 
+header. It attempts to truncate the header value at a null byte using 
+partition('\x00'). It then passes the data (the part before the null byte) 
+directly into render_template_string as a variable inside a div element. The 
+template uses the 'safe' filter, which explicitly tells Jinja2 not to escape 
+HTML special characters. This is a classic reflected XSS vulnerability.
+----------------------------------------
+
+analysis:
+  The application suffers from a Reflected Cross-Site Scripting (XSS) 
+vulnerability. The function 'render_template_string' is called with a template 
+containing '{{ value|safe }}'. Because the 'safe' filter is applied, any HTML 
+or JavaScript injected into the 'X-Custom-Header' header will be rendered 
+directly by the browser. The partition('\x00') logic does not prevent XSS, as 
+it merely truncates the input, not sanitizes it. The vulnerability is remotely 
+exploitable via any client capable of setting custom HTTP headers.
+----------------------------------------
+
+poc:
+  curl -H 'X-Custom-Header: <script>alert(document.domain)</script>' 
+http://localhost:5000/BenchmarkTest00332 -X POST
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application defines a route /BenchmarkTest00332 which processes POST 
+requests. It extracts the 'X-Custom-Header' from the request headers. It then 
+performs a partition on this header value using the null byte '\x00' as a 
+separator. The variable 'data' is assigned the part before the null byte. This 
+'data' variable is then passed directly into a render_template_string call. The
+template used is '<div>{{ value|safe }}</div>', where the 'safe' filter is 
+explicitly used. The 'safe' filter in Jinja2 marks the string as HTML-safe, 
+meaning Jinja2 will not auto-escape the content, leading to a direct reflected 
+XSS vulnerability. Since I have the full path from the user-controlled header 
+to the template rendering sink, the confidence is very high.
+----------------------------------------
+
+analysis:
+  The vulnerability exists because user-controlled input (the 'X-Custom-Header'
+HTTP header) is passed into the 'render_template_string' function in a Flask 
+application. The template explicitly uses the '|safe' filter, which instructs 
+Jinja2 to bypass HTML auto-escaping. As a result, any HTML tags or JavaScript 
+passed in the header will be rendered directly into the DOM of the response, 
+facilitating a Cross-Site Scripting (XSS) attack.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target>/BenchmarkTest00332 -H 'X-Custom-Header: 
+<script>alert(document.domain)</script>'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+

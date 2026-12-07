@@ -1,0 +1,101 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00046\case_00046.py
+----------------------------------------
+
+scratchpad:
+  The application listens for a POST request on /BenchmarkTest00046. It 
+extracts 'session_token' from the request cookies. The extracted value is URL 
+decoded via unquote and then parsed using urlparse. There is a security check: 
+the scheme must be http or https, the string must not contain special 
+characters (null to space or backslash), and the hostname must be exactly 
+'api.prod.internal' or 'cdn.pycdn.io'. If these conditions pass, the raw data 
+(which is the user-controlled input) is passed to urllib.request.Request and 
+then fetched via urllib.request.urlopen. The core issue is the trust placed in 
+the 'hostname' check performed by urlparse, which might be susceptible to 
+bypasses depending on how Python's urlparse handles unusual inputs (e.g., '@' 
+usage, obfuscation, or URL encoding tricks). Because the entire URL is passed 
+to Request, if an attacker can provide a string that satisfies the 
+regex/parsing logic but resolves differently or is interpreted differently by 
+the underlying opener, an SSRF is possible.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF). While 
+the code attempts to validate the hostname against a whitelist, the validation 
+logic is flawed. By using `urlparse`, the application trusts the parsing 
+implementation. Attackers might exploit the fact that `urlparse` behaves 
+differently than the actual underlying HTTP client if there are discrepancies 
+in how URLs are parsed or constructed. Furthermore, the `target_url` is 
+assigned the full original `data`, not the reconstructed URL from `parsed`, 
+meaning if an attacker provides a malformed string that `urlparse` validates 
+leniently but `urllib` executes greedily, the security check is effectively 
+bypassed. The use of `unquote` on user input prior to validation is also a 
+potential source of bypass via double URL encoding or similar techniques.
+----------------------------------------
+
+poc:
+  Set the 'session_token' cookie to a URL like 
+'http://api.prod.internal@attacker.com/' (if allowed) or leverage discrepancies
+between urlparse and urllib. For example, if the application allows specific 
+characters or malformed authority sections that bypass the regex but are 
+accepted by the network request layer.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application accepts a 'session_token' cookie, URL decodes it, parses it 
+with urlparse, and performs a series of validations: checking the scheme is 
+http/https, checking for prohibited characters, and validating the hostname 
+against a whitelist of exactly two allowed hostnames using re.fullmatch. The 
+validated input is then used as the URL in urllib.request.urlopen. The regex 
+'^(api\.prod\.internal|cdn\.pycdn\.io)$' is very strict, as it ensures the 
+entire hostname string matches only those two options. This eliminates typical 
+SSRF bypasses via subdomains (e.g., api.prod.internal.attacker.com) or custom 
+schemes. However, the use of unquote() on the cookie value before parsing could
+potentially lead to issues if the underlying library behavior with encoded 
+characters differs from the validator's perception. Given the strict regex 
+match on the entire hostname and the exclusion of characters like backslashes, 
+the code appears robust against standard SSRF. I need to consider if there are 
+ways to bypass the 're.fullmatch' or if the 'urlparse' logic can be 
+desynchronized from the 'urlopen' request logic, but currently, no obvious path
+exists to reach internal endpoints not on the whitelist.
+----------------------------------------
+
+analysis:
+  The application implements a whitelist-based SSRF protection mechanism. The 
+hostname is validated using a regex that strictly matches against 
+'api.prod.internal' or 'cdn.pycdn.io'. Because the regex is anchored with '^' 
+and '$', it prevents common bypasses like appending subdomains or using dots to
+change the domain hierarchy. The urllib.request.urlopen function is restricted 
+to the validated URL. The custom redirect handler also prevents follow-up 
+redirect-based SSRF. While the input is taken from a cookie, the server-side 
+validation is sufficiently strict to prevent SSRF against arbitrary internal 
+infrastructure.
+----------------------------------------
+
+poc:
+  None. The application validates the hostname against a strict allowlist using
+regex anchoring, preventing arbitrary SSRF.
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+----------------------------------------
+
+context_code:
+----------------------------------------
+

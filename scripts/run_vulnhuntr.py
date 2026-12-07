@@ -107,6 +107,10 @@ def main():
 
     env = os.environ.copy()
     env.update({"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
+        # Vulnhuntr deve usare SOLO il suo ambiente (Python 3.10), non quello eventualmente
+    # attivo nel terminale (es. Semgrep, Python 3.11, che la libreria parso non supporta).
+    env["VIRTUAL_ENV"] = str(eseguibile.parent.parent)
+    env["PATH"] = str(eseguibile.parent) + os.pathsep + env.get("PATH", "")
     for k in ("OPENAI_BASE_URL", "OPENAI_MODEL", "OPENAI_API_KEY"):
         if k in prov:
             env[k] = prov[k]
@@ -158,6 +162,8 @@ def main():
                         continue
                     break
                 ultimo = (codice, out, err)
+                (cartella_run / f"stdout.tentativo{tentativi}.txt").write_text(out, encoding="utf-8")
+                (cartella_run / f"stderr.tentativo{tentativi}.txt").write_text(err, encoding="utf-8")
                 log = cartella_run / "vulnhuntr.log"
                 if log.exists():
                     log.replace(cartella_run / f"vulnhuntr.tentativo{tentativi}.jsonl")

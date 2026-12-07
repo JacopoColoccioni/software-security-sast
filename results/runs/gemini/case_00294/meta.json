@@ -1,0 +1,15 @@
+{
+  "caso": "00294",
+  "file": "case_00294.py",
+  "categoria": "cmdi",
+  "vulnerabile": "false",
+  "giro": 9,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 7.8,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-05T12:21:21"
+}

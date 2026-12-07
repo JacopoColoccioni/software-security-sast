@@ -1,0 +1,110 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00324\case_00324.py
+----------------------------------------
+
+scratchpad:
+  The application accepts a JSON payload via a POST request at 
+/BenchmarkTest00324. The 'payload' field is extracted and assigned to 'data'. 
+The application uses 'urlparse' to extract components and checks the hostname 
+against a whitelist ('api.prod.internal' or 'cdn.pycdn.io'). It also checks the
+scheme and uses a regex to forbid specific characters like backslashes and null
+bytes. Finally, it uses 'socket.create_connection' to establish a TCP 
+connection to the parsed hostname. The vulnerability is a potential SSRF. Even 
+though the hostname is whitelisted, the target_url is passed as the entire 
+input string to 'urlparse(str(target_url)).hostname'. If an attacker provides a
+URL like 'https://api.prod.internal@attacker.com', urlparse behavior regarding 
+the netloc/hostname can sometimes be bypassed depending on the Python version 
+or variations in input parsing, although the current regex validation 
+'re.fullmatch' is quite strict. However, the connection is initiated using the 
+host extracted from the user input. I need to investigate if 
+'socket.create_connection' allows for any secondary vulnerabilities or if the 
+hostname validation can be bypassed by malformed input that 'urlparse' handles 
+differently than the regex.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00324 is vulnerable to SSRF. While there is a 
+regex-based hostname whitelist, the application trusts the 'hostname' attribute
+derived from 'urlparse(data)'. If an attacker can provide input that passes the
+'re.fullmatch' (which only validates the hostname) but is interpreted 
+differently by the underlying socket connection, SSRF is possible. The current 
+implementation relies on a blacklist of characters and a whitelist of 
+hostnames. If the hostname validation is insufficient or if there are 
+path-traversal-like ambiguities in how the input is parsed vs how the socket 
+connection is established, the application might connect to unauthorized 
+internal services. I require more information on the exact environment and 
+potential DNS rebinding capabilities to fully confirm impact.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00324 HTTP/1.1
+  Content-Type: application/json
+  
+  {"payload": "https://api.prod.internal/"}
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+  - name='socket.create_connection' reason='Verify how the socket library 
+handles potential address resolutions when the hostname is strictly controlled 
+but the path or query parameters might influence behavior.' code_line='s = 
+socket.create_connection((urllib.parse.urlparse(str(target_url)).hostname, 
+80))'
+----------------------------------------
+
+scratchpad:
+  1. Analyze the entry point: BenchmarkTest00324 function accepts a JSON 
+payload. 2. Trace the input: 'json_value' is extracted from the JSON and stored
+in 'data'. 3. Analyze validation logic: The code uses urllib.parse.urlparse on 
+'data'. It checks the scheme ('http' or 'https'), checks for illegal characters
+(including backslashes), and performs a regex match on the hostname against a 
+whitelist ('api.prod.internal' or 'cdn.pycdn.io'). 4. Evaluate vulnerability: 
+The socket.create_connection call uses the hostname parsed from 'target_url' 
+(which is the original 'data'). 5. Identify the bypass: The check relies on 
+'parsed.hostname'. If an attacker provides a URL like 
+'http://api.prod.internal@attacker.com', urlparse will parse 
+'api.prod.internal' as the username or part of the netloc. Specifically, if the
+input is 'http://api.prod.internal.attacker.com', the hostname becomes 
+'api.prod.internal.attacker.com'. The regex 
+'^(api\.prod\.internal|cdn\.pycdn\.io)$' uses '^' and '$' anchors, meaning the 
+hostname must be exactly one of those values. The current validation seems 
+robust against simple domain suffix appending. However, the connection is 
+established to the hostname extracted via urlparse(str(target_url)). If there 
+are discrepancies between how urlparse handles the URL and how 
+socket.create_connection resolves it, this could be exploited. Actually, the 
+regex whitelist is quite strict. Let's look closer: the regex only allows 
+exactly those two strings. This effectively prevents DNS rebinding or domain 
+manipulation within the allowed list.
+----------------------------------------
+
+analysis:
+  The application implements an allow-list based SSRF protection mechanism. By 
+strictly enforcing the hostname against a regex of exactly two allowed domains 
+and validating the scheme and forbidden characters, the application 
+successfully prevents the socket from connecting to unauthorized hosts. The use
+of socket.create_connection is restricted to the validated hostname. No obvious
+bypass exists for the current validation logic provided in the snippet.
+----------------------------------------
+
+poc:
+  None
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+----------------------------------------
+
+context_code:
+----------------------------------------
+

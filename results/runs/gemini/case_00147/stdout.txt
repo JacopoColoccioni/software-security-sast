@@ -1,0 +1,97 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00147\case_00147.py
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00147 accepts an HTTP header 
+'X-Custom-Header' which is treated as user input. This input is processed by 
+markdown.markdown() and then cleaned by bleach.clean(). Finally, the result is 
+passed into render_template_string as a variable named 'value'. The template 
+uses '|safe' filter when rendering 'value'. This is a classic XSS 
+vulnerability. The 'bleach.clean()' function is intended to sanitize HTML, but 
+it is applied *before* the output is injected into a template string where the 
+'safe' filter is used, overriding Jinja2's auto-escaping. Even if bleach 
+successfully sanitizes the input, the use of 'render_template_string' with 
+user-controlled input can be dangerous if the input itself contains template 
+injection syntax. However, since the input is wrapped in a variable context and
+then processed by markdown/bleach, the primary vector is XSS via the 'safe' 
+filter bypass or potential template injection if the sanitization is 
+insufficient against jinja tags.
+----------------------------------------
+
+analysis:
+  The vulnerability is a Cross-Site Scripting (XSS) flaw. The application takes
+user-provided data via the 'X-Custom-Header' header, processes it through 
+Markdown and Bleach, and then injects it into a Flask template using the 
+'|safe' filter. By using '|safe', the developer explicitly tells Jinja2 not to 
+escape the output, effectively nullifying the protection provided by Flask's 
+auto-escaping. While 'bleach.clean()' attempts to sanitize the HTML, an 
+attacker can craft Markdown payloads that bypass specific filter configurations
+or leverage the lack of context-aware escaping. Furthermore, the combination of
+'render_template_string' and 'safe' filter is fundamentally insecure for 
+user-supplied content.
+----------------------------------------
+
+poc:
+  curl -H 'X-Custom-Header: <img src=x onerror=alert(1)>' -X POST 
+http://localhost/BenchmarkTest00147
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application receives user input via the 'X-Custom-Header' HTTP header. 
+This input is passed into 'markdown.markdown()', then processed by 
+'bleach.clean()', and finally rendered using 'render_template_string'. The 
+template string is '<div>{{ value|safe }}</div>'. The usage of the 'safe' 
+filter in Jinja2 template rendering explicitly marks the content as safe, 
+bypassing Jinja2's auto-escaping mechanism. Even though 'bleach' is used to 
+sanitize, the combination of 'render_template_string' with 'safe' is highly 
+dangerous if the sanitization logic is flawed or incomplete, or if the template
+structure allows for further injection. Specifically, the 'safe' filter forces 
+the template engine to render the string as raw HTML. If an attacker can bypass
+'bleach' filters or if 'bleach' is configured to allow certain tags that can 
+lead to XSS (like 'a' tags with 'href=javascript:...'), this results in 
+stored/reflected XSS. Given the 'safe' filter, this is a clear sink.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Cross-Site Scripting (XSS). The 
+vulnerability exists because the application uses 'render_template_string' with
+the 'safe' filter. By explicitly marking the output of 'bleach.clean()' as 
+'safe', the application disables Jinja2's security feature that would normally 
+HTML-escape the output. While 'bleach' is used to sanitize the markdown output,
+the 'safe' filter creates an execution sink. Furthermore, if 'bleach' is not 
+configured with a strict whitelist, or if there are character encoding edge 
+cases, an attacker could inject malicious payloads that survive the 
+sanitization process and are then rendered raw in the browser.
+----------------------------------------
+
+poc:
+  Set the HTTP header 'X-Custom-Header' to: <a 
+href="javascript:alert('XSS')">Click Me</a>. When the application renders this,
+the 'safe' filter ensures the 'href' attribute with the 'javascript:' URI 
+scheme is rendered directly into the HTML, leading to XSS upon interaction.
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+

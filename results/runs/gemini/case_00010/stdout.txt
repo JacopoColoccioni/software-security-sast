@@ -1,0 +1,103 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00010\case_00010.py
+----------------------------------------
+
+scratchpad:
+  The application exposes a POST endpoint '/BenchmarkTest00010' which reads the
+'Origin' HTTP header. The 'Origin' header is treated as a URL string. The code 
+performs validation using 'urlparse' and 're.fullmatch'. Specifically, it 
+checks that the hostname is exactly 'api.prod.internal' or 'cdn.pycdn.io'. It 
+also checks for the scheme ('http' or 'https') and forbidden characters like 
+backslashes. The validated string is then passed directly into 
+'requests.get(target_url)'. While the regex seems restrictive, the URL 
+construction allows for potential issues if the 'requests' library or the 
+underlying OS handles malformed URLs differently than 'urlparse'. The main 
+concern is SSRF. Because the host is restricted to specific domains, the impact
+might be limited to services reachable by those domains, but if those domains 
+can be coerced into redirecting or if there are internal network implications 
+(like metadata services), this is a classic SSRF sink. I need to verify if the 
+'requests' library processes the URL in a way that bypasses the 'urlparse' 
+checks, but at first glance, the validation seems relatively robust. I am 
+marking it as SSRF for potential bypasses if 'urlparse' and 'requests' parsing 
+logic diverge.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF) via the 
+'Origin' header passed to 'requests.get()'. While the code implements a 
+regex-based allowlist for hostnames ('api.prod.internal' or 'cdn.pycdn.io'), 
+there is a risk of parsing discrepancies between the 'urllib.parse.urlparse' 
+used for validation and the 'requests' library used for the actual HTTP 
+request. If an attacker can provide a URL that 'urlparse' interprets as one of 
+the allowed domains but 'requests' interprets differently (or if the allowed 
+domain is under the attacker's control, such as via an open redirect or a 
+vulnerable service at that domain), the application will perform the GET 
+request. Given the restricted domain list, the SSRF is limited to those 
+specific hostnames.
+----------------------------------------
+
+poc:
+  curl -X POST http://target-app.com/BenchmarkTest00010 -H 'Origin: 
+http://api.prod.internal/path/to/sensitive/internal/resource'
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application takes an 'Origin' header from a user request. It uses 
+urlparse to validate the host against a hardcoded regex whitelist 
+('api.prod.internal' or 'cdn.pycdn.io'). It also checks for control characters 
+using a regex search. After validation, it passes the raw 'data' (the 'Origin' 
+header value) directly to 'requests.get()'. The critical vulnerability is that 
+'urlparse' and 're.fullmatch' validate the hostname component, but the 
+subsequent 'requests.get(str(target_url))' uses the original, potentially 
+malformed or redirect-containing input 'data'. Crucially, if a user provides an
+input like 'https://api.prod.internal@attacker.com', the URL parser might 
+interpret the host as 'api.prod.internal' (due to authentication/UserInfo 
+handling), but 'requests.get' may interpret the final destination as 
+'attacker.com'. Furthermore, since the input can contain paths and query 
+parameters, an attacker might bypass the host check while still controlling the
+final request URL.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SSRF. The validation logic only checks the 
+hostname extracted by 'urlparse', but it fails to account for how 
+'requests.get' parses URLs, specifically regarding URL structure (e.g., 
+embedding credentials or using alternative URL formats). By providing an 
+'Origin' header that exploits how 'urlparse' handles userinfo (e.g., 
+'https://api.prod.internal@malicious.com'), an attacker can trick the 
+validation into succeeding while causing 'requests.get' to connect to an 
+unauthorized host. Additionally, the application does not validate the path or 
+protocol beyond ensuring they start with http/https, allowing for potential 
+redirection exploitation or smuggling.
+----------------------------------------
+
+poc:
+  Set the 'Origin' HTTP header to: 'https://api.prod.internal@attacker.com'. 
+The 'urlparse' logic will identify the hostname as 'api.prod.internal' and 
+allow the request, but 'requests.get' will resolve the target to 
+'attacker.com'.
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

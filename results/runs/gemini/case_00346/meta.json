@@ -1,0 +1,15 @@
+{
+  "caso": "00346",
+  "file": "case_00346.py",
+  "categoria": "codeinj",
+  "vulnerabile": "false",
+  "giro": 9,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 10.9,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-05T12:21:51"
+}

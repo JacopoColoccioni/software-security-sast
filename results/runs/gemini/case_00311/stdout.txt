@@ -1,0 +1,82 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00311\case_00311.py
+----------------------------------------
+
+scratchpad:
+  The application contains a POST endpoint '/BenchmarkTest00311' which takes a 
+form field 'multipart_field'. This field is directly concatenated into a string
+path '/var/app/data/' + str(multipart_value) and then passed into os.unlink(). 
+This is a classic Path Traversal/Arbitrary File Deletion vulnerability. Because
+there is no sanitization of 'multipart_value' (e.g., stripping path separators 
+like '../'), an attacker can traverse out of the '/var/app/data/' directory and
+delete arbitrary files on the system that the Flask process has permissions to 
+delete.
+----------------------------------------
+
+analysis:
+  The function BenchmarkTest00311 processes user-controlled input 
+'multipart_field' without any validation or sanitization. By providing a 
+crafted payload such as '../../etc/passwd' or similar, an attacker can 
+manipulate the 'os.unlink' call to delete files outside the intended directory.
+This leads to potential denial-of-service (by deleting critical configuration 
+or runtime files) or, in certain environments, could be leveraged as part of a 
+larger exploit chain.
+----------------------------------------
+
+poc:
+  curl -X POST -F 'multipart_field=../../tmp/test.txt' 
+http://target-domain/BenchmarkTest00311
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at '/BenchmarkTest00311' takes a POST parameter 
+'multipart_field' and passes it directly into 'os.unlink('/var/app/data/' + 
+str(multipart_value))'. This is a clear Path Traversal vulnerability leading to
+Arbitrary File Deletion (AFD). While the user prompt focuses on Arbitrary File 
+Overwrite (AFO), this specific code snippet facilitates Arbitrary File 
+Deletion, which is a related high-risk file system manipulation primitive. The 
+input is concatenated without any validation or sanitization, allowing an 
+attacker to escape the '/var/app/data/' directory using path traversal 
+sequences like '../'.
+----------------------------------------
+
+analysis:
+  The function 'BenchmarkTest00311' is vulnerable to Arbitrary File Deletion 
+via path traversal. The 'multipart_field' input is concatenated directly with a
+base directory string, which is then passed to 'os.unlink()'. An attacker can 
+supply a value like '../../../etc/passwd' to delete files outside the intended 
+directory. While the request specifically asks for AFO, this code demonstrates 
+a critical file system vulnerability that allows an attacker to delete system 
+files or application configuration files, potentially facilitating a subsequent
+AFO or RCE attack if the application relies on file existence for security 
+checks or configuration.
+----------------------------------------
+
+poc:
+  curl -X POST -d 'multipart_field=../../../../etc/some_critical_file' 
+http://localhost:5000/BenchmarkTest00311
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

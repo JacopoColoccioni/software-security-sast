@@ -39,3 +39,26 @@
 ## 2026-12-05 – Prova di Vulnhuntr con Gemini (gemini-3.1-flash-lite, `-l gpt`, 3 file)
 - `case_00020`: RCE conf. 10, 2 chiamate, 36 s (corretto). `case_00067`: SQLI conf. 9->10, 2 chiamate, 7 s (corretto). `case_00001` (sicuro): nessuna vulnerabilita', 1 chiamata, 10 s (corretto; conf. 10 con elenco vuoto).
 - Circa 40-50 volte piu' veloce di Qwen locale; circa 1,7 chiamate a file: 120 casi = ~200 richieste, entro il limite di 500 al giorno.
+
+## 2026-12-05 – Vulnhuntr con Gemini su 120 casi
+- Script `scripts/run_vulnhuntr.py`: per ogni caso crea una cartella isolata (solo il caso con nome neutro + `app_runtime.py`), lancia Vulnhuntr (`-l gpt`, gemini-3.1-flash-lite), salva output e log; se Vulnhuntr termina con errore rilancia una volta, poi conta il caso come errore; riprende saltando i casi completati.
+- Esecuzione: 120 casi, 22,8 minuti di calcolo (221 chiamate valide). 116 completati (113 al primo tentativo; 3 al secondo: 00015, 00174, 00233); 4 errori dopo due tentativi: 00031, 00196, 00306, 00341. Nessuna attesa per limiti di richieste.
+- Cause degli errori: 00196, 00306, 00341 = `LLMError: Validation failed` (risposta del modello in formato non valido; Vulnhuntr non riprova). 00031 = `NotImplementedError: Python version 3.11 is currently not supported` (libreria parso, usata da Vulnhuntr, non supporta Python 3.11). Ipotesi: Vulnhuntr ha usato l'ambiente 3.11 di Semgrep attivo nel terminale; non riprodotta in laboratorio.
+- Convertitore `scripts/vulnhuntr_to_sarif.py`. Regole fissate prima dei risultati: per ogni tipo indicato dall'analisi iniziale si considera l'ultimo rapporto valido (approfondimento se c'e', altrimenti iniziale); rilevamento solo se l'elenco delle vulnerabilita' non e' vuoto e la confidenza >= 7; caso senza rapporto valido = nessun rilevamento, contato a parte. CWE: SQLI 89, XSS 79, SSRF 918, LFI/AFO 22, RCE 78 e 94 (Vulnhuntr non distingue command e code injection: precisione di nome 0,5 su cmdi e codeinj, non influisce sul punteggio).
+- Punteggi sui 120 casi (prima del rilancio di 00031): TPR 98,3% (59/60), FPR 38,3% (23/60), Score +60,0%. 82 casi con almeno un rilevamento, 2 casi senza alcun rapporto valido. Precisione di nome 0,831. Stessa selezione, Semgrep: TPR 56,7%, FPR 50,0%, Score +6,7%.
+
+| Categoria | TP | FP | FN | TN | Score |
+|---|---|---|---|---|---|
+| cmdi | 10 | 0 | 0 | 10 | +100% |
+| codeinj | 10 | 1 | 0 | 9 | +90% |
+| pathtraver | 10 | 7 | 0 | 3 | +30% |
+| sqli | 9 | 3 | 1 | 7 | +60% |
+| ssrf | 10 | 6 | 0 | 4 | +40% |
+| xss | 10 | 6 | 0 | 4 | +40% |
+
+- Limiti: una sola esecuzione per configurazione (output non deterministico), casi sintetici, 6 categorie scelte tra quelle che Vulnhuntr sa cercare (favoriscono Vulnhuntr).
+
+## 2026-12-07 – Vulnhuntr con Qwen (qwen-vuln, giro 1, 12 casi)
+- 12 casi completati. Due hanno richiesto il secondo tentativo: 00083 (errore al primo tentativo, causa non salvata) e 00012 (primo tentativo scaduto dopo 45 minuti).
+- Durate (secondi): 00067: 470; 00025: 640; 00020: 778; 00001: 1534; 00057: 620; 00083: 2865 (due tentativi); 00026: 505; 00059: 859; 00035: 827; 00012: 3455 (due tentativi); 00009: 2130; 00010: 600. Totale circa 4 ore e 15 minuti (circa 21 minuti a caso).
+- Correzione della stima: la stima di 6-8 minuti a file veniva da 3 casi semplici. Con 21 minuti a caso, 120 casi richiederebbero circa 40 ore: conferma la scelta di eseguire Qwen solo su giri bilanciati.

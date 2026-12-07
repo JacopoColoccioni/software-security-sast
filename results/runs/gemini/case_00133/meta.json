@@ -1,0 +1,15 @@
+{
+  "caso": "00133",
+  "file": "case_00133.py",
+  "categoria": "pathtraver",
+  "vulnerabile": "false",
+  "giro": 4,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 10.5,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-05T12:05:57"
+}

@@ -1,0 +1,89 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00297\case_00297.py
+----------------------------------------
+
+scratchpad:
+  The application contains a Flask route '/BenchmarkTest00297' which accepts a 
+POST request. It parses JSON input and extracts a variable from 
+'variables.input'. This input is treated as a string, split by commas, stripped
+of whitespace, and then re-joined with commas to form the 'data' variable. This
+'data' variable is then concatenated directly into a file path: 
+'/var/app/data/' + str(data). This is a classic path traversal/arbitrary file 
+write vulnerability. By supplying '../' sequences in the input, an attacker can
+escape the '/var/app/data/' directory and write a file containing the string 
+'data' to an arbitrary location on the filesystem. No input validation is 
+present to prevent path traversal.
+----------------------------------------
+
+analysis:
+  The function 'BenchmarkTest00297' is vulnerable to Arbitrary File Overwrite 
+(AFO) and Path Traversal. The user-provided input from 'request.get_json()' is 
+not sanitized for directory traversal characters (e.g., '../'). The code uses 
+the 'pathlib.Path' object to write a file at a location constructed by 
+concatenating '/var/app/data/' with the unsanitized input. An attacker can use 
+'..%2f' or '../' sequences to write files outside of the intended target 
+directory, which could lead to critical system compromise, such as overwriting 
+configuration files or cron jobs.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00297 HTTP/1.1
+  Content-Type: application/json
+  
+  {
+    "variables": {
+      "input": "../../../../tmp/evil.txt"
+    }
+  }
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00297 accepts a JSON POST request. It 
+extracts a value from ['variables']['input']. This value is split by commas, 
+cleaned using strip(), and then rejoined by a comma. Finally, it is 
+concatenated to the base path '/var/app/data/' and passed to 
+Path().write_text('data'). Since there is no validation of the user input, an 
+attacker can use path traversal sequences like '../' to escape the 
+/var/app/data/ directory. This allows for arbitrary file overwriting (AFO). For
+instance, an input like '../../home/user/test.txt' will result in writing to 
+/var/app/data/../../home/user/test.txt, which resolves to /home/user/test.txt.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00297 is vulnerable to Arbitrary File Overwrite 
+(AFO). The application does not sanitize the 'input' variable extracted from 
+the JSON request body. By supplying sequences like '../', an attacker can break
+out of the intended directory (/var/app/data/) and overwrite arbitrary files on
+the filesystem that the application process has write permissions for. This 
+could lead to system configuration changes, log corruption, or code execution 
+if files like authorized_keys or scripts are targeted.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost/BenchmarkTest00297 -H 'Content-Type: 
+application/json' -d '{"variables": {"input": "../../etc/cron.d/malicious"}}'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
