@@ -62,3 +62,15 @@
 - 12 casi completati. Due hanno richiesto il secondo tentativo: 00083 (errore al primo tentativo, causa non salvata) e 00012 (primo tentativo scaduto dopo 45 minuti).
 - Durate (secondi): 00067: 470; 00025: 640; 00020: 778; 00001: 1534; 00057: 620; 00083: 2865 (due tentativi); 00026: 505; 00059: 859; 00035: 827; 00012: 3455 (due tentativi); 00009: 2130; 00010: 600. Totale circa 4 ore e 15 minuti (circa 21 minuti a caso).
 - Correzione della stima: la stima di 6-8 minuti a file veniva da 3 casi semplici. Con 21 minuti a caso, 120 casi richiederebbero circa 40 ore: conferma la scelta di eseguire Qwen solo su giri bilanciati.
+
+## 2026-12-07 – Correzione dell'ambiente di Vulnhuntr e rilancio di 00031
+- Modifica a `scripts/run_vulnhuntr.py`: Vulnhuntr viene lanciato con il proprio ambiente (VIRTUAL_ENV e PATH del venv Python 3.10), non con quello attivo nel terminale; stdout e stderr salvati per ogni tentativo.
+- Caso 00031 rilanciato dopo la modifica (cartella originale con l'errore in `results/archivio/`). Esito: ____ (ok / errore: ____).
+- Punteggi di Gemini sui 120 casi dopo il rilancio: TPR 98.3%, FPR 38.3%, Score 60.0%.
+
+## 2026-12-07 – Confronto sui 12 casi del giro 1 (stessi casi per tutti)
+- File: `config/key_giro1.csv` (copia del CSV del benchmark ristretta ai 12 casi), `results/confronto_giro1_*.txt`, `results/confronto_giro1_casi.csv`.
+- Semgrep: TP 3, FP 3, FN 3, TN 3, TPR 50,0%, FPR 50,0%, Score +0,0%.
+- Gemini: TP 6, FP 2, FN 0, TN 4, TPR 100%, FPR 33,3%, Score +66,7%.
+- Qwen: TP 5, FP 2, FN 1, TN 4, TPR 83,3%, FPR 33,3%, Score +50,0%. 12 casi senza errori finali, 22 chiamate valide, 254,7 minuti.
+- Nota: con 12 casi (6 vulnerabili, 6 sicuri) ogni caso pesa circa 17 punti percentuali. La differenza tra Gemini e Qwen e' di un solo caso: valori indicativi, da leggere caso per caso.

@@ -1,0 +1,16 @@
+# test name,category,real vulnerability,CWE,mount form
+# python-flask-2026.12.01 v2026.12.01
+# 360 test cases, dataset 2026.12.01
+# language=python framework=flask shape=standalone
+BenchmarkTest00001,cmdi,false,78,fixed
+BenchmarkTest00009,ssrf,true,918,fixed
+BenchmarkTest00010,ssrf,false,918,fixed
+BenchmarkTest00012,xss,false,79,fixed
+BenchmarkTest00020,cmdi,true,78,fixed
+BenchmarkTest00025,sqli,false,89,fixed
+BenchmarkTest00026,pathtraver,true,22,fixed
+BenchmarkTest00035,xss,true,79,fixed
+BenchmarkTest00057,codeinj,true,94,fixed
+BenchmarkTest00059,pathtraver,false,22,fixed
+BenchmarkTest00067,sqli,true,89,fixed
+BenchmarkTest00083,codeinj,false,94,fixed

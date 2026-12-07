@@ -1,0 +1,80 @@
+﻿BenchProctor score_sarif.py 2.0
+  answer key: key_giro1.csv sha256 53b20d89f85dd64dc14388a322105c379213d059373b00a97744947cd1d3990a
+  sarif: vulnhuntr_qwen.sarif sha256 8271b795e3ec1dce3a564db67d0c2f62acb9750c694b792c7248ece0c78af509
+  tool: Vulnhuntr 0.1.0 (ead88c5)
+
+Mode: filename + CWE family matching
+
+==============================================================================
+CATEGORY-AVERAGED SCORING (macro-averaged)
+==============================================================================
+
+Each category is weighted equally regardless of test count.
+Each category is scored independently and averaged.
+
+Category         CWE        TPR     FPR   Score
+--------------------------------------------------
+cmdi             78      100.0%    0.0% +100.0%
+codeinj          94      100.0%    0.0% +100.0%
+pathtraver       22        0.0%    0.0%   +0.0%
+sqli             89      100.0%  100.0%   +0.0%
+ssrf             918     100.0%    0.0% +100.0%
+xss              79      100.0%  100.0%   +0.0%
+--------------------------------------------------
+MACRO AVERAGE             83.3%   33.3%  +50.0%
+
+==============================================================================
+FLAT AGGREGATE SCORING
+==============================================================================
+
+Category         CWE    TP    FP    FN    TN        TPR     FPR   Score
+------------------------------------------------------------------------------
+cmdi             78     1     0     0     1      100.0%    0.0% +100.0%
+codeinj          94     1     0     0     1      100.0%    0.0% +100.0%
+pathtraver       22     0     0     1     1        0.0%    0.0%   +0.0%
+sqli             89     1     1     0     0      100.0%  100.0%   +0.0%
+ssrf             918    1     0     0     1      100.0%    0.0% +100.0%
+xss              79     1     1     0     0      100.0%  100.0%   +0.0%
+------------------------------------------------------------------------------
+TOTAL                   5     2     1     4       83.3%   33.3%  +50.0%
+
+==============================================================================
+NAMING PRECISION (beside the score, never part of it)
+==============================================================================
+
+How precisely the detected cases were named: 1.0 when the finding names
+the case's class and no other benchmark class, 1/k when it names k classes.
+
+Category         CWE       TP Precision
+----------------------------------------
+cmdi             78         1     0.500
+codeinj          94         1     0.500
+pathtraver       22         0       n/a
+sqli             89         1     1.000
+ssrf             918        1     1.000
+xss              79         1     1.000
+----------------------------------------
+ALL DETECTIONS              5     0.800
+
+==============================================================================
+SUMMARY
+==============================================================================
+
+  Total test cases:       12
+  Vulnerable (ground truth): 6
+  Safe (ground truth):    6
+  Vulnerable/safe split:  50/50
+  Tests with findings:    7
+  SARIF results read:     7 (7 are findings after the no-problem filter)
+  Findings on a case:     7  (on no case the key names: 0)
+
+  Flat Score:             +50.0%
+  Category-Averaged:      +50.0% (macro-averaged)
+  Naming precision:       0.800 over 5 detections (beside the score)
+
+  Score interpretation:
+    +100%  Perfect (catches everything, zero false alarms)
+       0%  No measured discrimination (TPR equals FPR; flag-everything
+           and flag-nothing both land here)
+    -100%  Perfectly wrong (flags safe, misses vulnerable)
+

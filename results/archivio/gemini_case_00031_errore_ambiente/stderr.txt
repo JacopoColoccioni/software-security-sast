@@ -1,0 +1,45 @@
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\jedi\cache.py", line 110, in wrapper
+    return dct[key]
+KeyError: ((), frozenset())
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\parso\grammar.py", line 252, in load_grammar
+    return _loaded_grammars[path]
+KeyError: 'C:\\Progetti\\software-security-sast\\.venv-vulnhuntr\\lib\\site-packages\\parso\\python\\grammar311.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\parso\grammar.py", line 255, in load_grammar
+    with open(path) as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Progetti\\software-security-sast\\.venv-vulnhuntr\\lib\\site-packages\\parso\\python\\grammar311.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\Scripts\vulnhuntr.exe\__main__.py", line 5, in <module>
+    sys.exit(run())
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\__main__.py", line 427, in run
+    match = code_extractor.extract(name, code_line, files)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\symbol_finder.py", line 39, in extract
+    scripts = [jedi.Script(path=file, project=self.project) for file in matching_files]
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\symbol_finder.py", line 39, in <listcomp>
+    scripts = [jedi.Script(path=file, project=self.project) for file in matching_files]
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\jedi\api\__init__.py", line 118, in __init__
+    self._inference_state = InferenceState(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\jedi\inference\__init__.py", line 91, in __init__
+    self.grammar = environment.get_grammar()
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\jedi\cache.py", line 112, in wrapper
+    result = method(self, *args, **kwargs)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\jedi\api\environment.py", line 37, in get_grammar
+    return parso.load_grammar(version=version_string)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\parso\grammar.py", line 264, in load_grammar
+    raise NotImplementedError(message)
+NotImplementedError: Python version 3.11 is currently not supported.
