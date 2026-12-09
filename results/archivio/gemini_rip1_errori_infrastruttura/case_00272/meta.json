@@ -1,0 +1,15 @@
+{
+  "caso": "00272",
+  "file": "case_00272.py",
+  "categoria": "ssrf",
+  "vulnerabile": "true",
+  "giro": 6,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "errore",
+  "tentativi": 2,
+  "codice_uscita": 1,
+  "secondi": 18.4,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-09T13:31:11"
+}

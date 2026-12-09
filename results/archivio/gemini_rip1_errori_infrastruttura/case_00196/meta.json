@@ -1,0 +1,15 @@
+{
+  "caso": "00196",
+  "file": "case_00196.py",
+  "categoria": "xss",
+  "vulnerabile": "false",
+  "giro": 6,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "errore",
+  "tentativi": 2,
+  "codice_uscita": "timeout",
+  "secondi": 1200.1,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-09T13:30:47"
+}

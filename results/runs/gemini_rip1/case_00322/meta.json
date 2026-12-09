@@ -1,0 +1,15 @@
+{
+  "caso": "00322",
+  "file": "case_00322.py",
+  "categoria": "xss",
+  "vulnerabile": "true",
+  "giro": 8,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 24.9,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-09T15:55:43"
+}

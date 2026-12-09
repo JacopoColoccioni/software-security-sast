@@ -1,0 +1,15 @@
+{
+  "caso": "00240",
+  "file": "case_00240.py",
+  "categoria": "xss",
+  "vulnerabile": "true",
+  "giro": 6,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 15.7,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-09T15:44:39"
+}

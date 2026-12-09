@@ -1,0 +1,15 @@
+{
+  "caso": "00323",
+  "file": "case_00323.py",
+  "categoria": "cmdi",
+  "vulnerabile": "true",
+  "giro": 9,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 6.9,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-09T15:57:52"
+}

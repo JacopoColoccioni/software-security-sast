@@ -1,0 +1,15 @@
+{
+  "caso": "00292",
+  "file": "case_00292.py",
+  "categoria": "pathtraver",
+  "vulnerabile": "true",
+  "giro": 7,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "errore",
+  "tentativi": 2,
+  "codice_uscita": 1,
+  "secondi": 34.2,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-09T13:35:13"
+}
