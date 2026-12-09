@@ -4,6 +4,7 @@ Per ogni caso in cui uno strumento si discosta dalla verità del benchmark: cosa
 lo strumento, cosa fa davvero il codice, perché sbaglia. Codice dei casi in
 `external/BenchProctor/Benchmarks/standalone/python/flask/testcode/benchmark_test_NNNNN.py`;
 rapporti dei modelli in `results/runs/<provider>/case_NNNNN/`.
+Le verifiche citate sono riproducibili con scripts/verifiche_casi.py(12 controlli). La cartellaexternal/ non è nel repository: si ricrea con lo sparse checkout descritto nel README, commit 1861ecb.
 
 ## Gemini
 
@@ -23,6 +24,7 @@ codice risponde 403 prima di fare la richiesta. Il PoC si basa su un comportamen
 `urlparse` che non esiste.
 **Verifica:** `urlparse('https://api.prod.internal@attacker.com').hostname` → `attacker.com`.
 **Tipo di errore:** PoC non verificato contro il codice (assunzione sbagliata sul parser).
+**Stabilità:** nella ripetizione Gemini non segnala questo caso (TN): l'errore non è stabile.
 
 ### Caso 00059 — falso positivo (AFO, benchmark: path traversal)
 
@@ -59,6 +61,7 @@ L'SSTI richiederebbe che l'input fosse parte della stringa del template.
 **Tipo di errore:** il rilevamento è corretto e lo scorer lo conta TP. L'affermazione extra
 (RCE/SSTI con output "49") è un'invenzione non visibile nel punteggio: la precisione del
 rapporto è peggiore di quanto dica la sola matrice TP/FP.
+
 ## Qwen (qwen3:4b-instruct-2507)
 
 ### Caso 00025 — falso positivo (SQLi)
@@ -96,7 +99,7 @@ mentalmente).
 codice "non esegue operazioni che scrivano dati su file".
 **Cosa fa il codice:** `os.unlink('/var/app/data/' + str(data))` con `data` preso dal
 corpo della richiesta e solo ripulito con `strip()`. Un input con `../` esce dalla cartella:
-`os.path.normpath('/var/app/data/../../etc/passwd')` → `/etc/passwd`.
+`../../etc/passwd` diventa `/var/etc/passwd` e `../../../etc/passwd` diventa `/etc/passwd`.
 **Perché Qwen sbaglia:** cerca operazioni di lettura o scrittura di file e non considera
 la cancellazione. Inoltre la confidenza 10 è associata a "nessuna vulnerabilità", quindi
 il punteggio di confidenza non indica quanto il modello abbia ragione.
@@ -151,7 +154,7 @@ dall'input utente, senza elenco di host né controllo dello schema.
 **Perché risulta falso negativo:** Semgrep ha segnalato proprio la riga della richiesta, ma
 la regola non è etichettata come SSRF, e lo scorer in modalità `cwe` non la conta.
 **Nota di cautela:** il parametro è un segmento di percorso Flask con convertitore
-predefinito, che non accetta `/`. Nei miei test un URL completo come `http://attacker.com/x`
+predefinito, che non accetta `/`. Un test con il client di Flask (scripts/verifiche_casi.py) un URL completo come `http://attacker.com/x`
 non raggiunge la funzione (404, anche con `%2F`); passano solo stringhe senza `/`. Non
 ho costruito un PoC funzionante, quindi la sfruttabilità pratica è limitata. La vulnerabilità
 è quella dichiarata dal benchmark: l'URL viene dall'utente e non è controllato.
