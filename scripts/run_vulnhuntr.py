@@ -43,8 +43,7 @@ PROVIDERS = {
         "timeout": 600,
     },
 }
-SEGNALI_RATE_LIMIT = ("RateLimitError", "rate-limited", "RESOURCE_EXHAUSTED", "429")
-
+SEGNALI_RATE_LIMIT = ("RateLimitError", "rate-limited", "RESOURCE_EXHAUSTED", "429", "status code: 503", "status code: 502", "status code: 504")
 
 def evita_sospensione(attiva):
     """Su Windows chiede di non andare in sospensione mentre lo script gira."""
@@ -61,10 +60,10 @@ def leggi_ordine(percorso, giri):
         return [r for r in csv.DictReader(f) if int(r["giro"]) <= giri]
 
 
-def prepara_caso(radice, sorgente, riga):
+def prepara_caso(radice, sorgente, riga, lavoro):
     """Cartella isolata con solo il caso (nome neutro) e app_runtime.py."""
     stem = riga["file"][:-3]  # case_NNNNN
-    cartella = radice / "work" / "cases" / stem
+    cartella = lavoro / stem
     if not (cartella / riga["file"]).exists():
         cartella.mkdir(parents=True, exist_ok=True)
         shutil.copy(sorgente / f"benchmark_test_{riga['caso']}.py", cartella / riga["file"])
@@ -95,9 +94,12 @@ def main():
     ap.add_argument("--only", nargs="*", help="solo questi casi (es. 00020 00067), per prove")
     ap.add_argument("--base-url", default=None, help="sostituisce l'indirizzo del servizio (solo per prove)")
     ap.add_argument("--attesa-rate-limit", type=int, default=70, help="secondi di attesa dopo un errore 429")
+    ap.add_argument("--nome-run", default=None, help="nome della cartella in results/runs (default: il provider); per le ripetizioni, es. gemini_rip1")
+    ap.add_argument("--work-dir", default="work/cases", help="cartella dove copiare i casi (usa una diversa per ogni suite)")
     a = ap.parse_args()
 
     radice = Path.cwd()
+    lavoro = radice / a.work_dir
     prov = PROVIDERS[a.provider]
     eseguibile = Path(a.vulnhuntr) if a.vulnhuntr else (
         radice / ".venv-vulnhuntr" / ("Scripts/vulnhuntr.exe" if os.name == "nt" else "bin/vulnhuntr"))
@@ -123,7 +125,7 @@ def main():
     if a.only:
         righe = [r for r in righe if r["caso"] in a.only]
     sorgente = radice / a.source
-    base_run = radice / "results" / "runs" / a.provider
+    base_run = radice / "results" / "runs" / (a.nome_run or a.provider)
     totale = len(righe)
     print(f"Provider: {a.provider} | modello: {env['OPENAI_MODEL']} | casi: {totale}")
 
@@ -132,7 +134,7 @@ def main():
     fatti = 0
     try:
         for i, riga in enumerate(righe, 1):
-            stem, cartella_caso = prepara_caso(radice, sorgente, riga)
+            stem, cartella_caso = prepara_caso(radice, sorgente, riga, lavoro)
             cartella_run = base_run / stem
             if (cartella_run / "meta.json").exists():
                 print(f"[{i}/{totale}] {stem}: gia' completato, salto")
