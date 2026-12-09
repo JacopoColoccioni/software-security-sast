@@ -11,7 +11,7 @@ caso,categoria,vulnerabile,stato_esecuzione,tentativi,chiamate_valide,secondi,ti
 00028,sqli,false,ok,1,2,8.5,SQLI,9,rilevamento
 00029,cmdi,false,ok,1,1,4.7,,,nessuna vulnerabilita' (o confidenza sotto soglia)
 00030,sqli,false,ok,1,2,7.0,SQLI,10,rilevamento
-00031,sqli,false,ok,1,2,60.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00031,sqli,false,ok,1,2,54.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
 00033,cmdi,false,ok,1,1,6.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
 00035,xss,true,ok,1,2,10.7,XSS+RCE,10,rilevamento
 00046,ssrf,false,ok,1,2,10.6,,,nessuna vulnerabilita' (o confidenza sotto soglia)

@@ -1,0 +1,13 @@
+caso,categoria,vulnerabile,rilevato,esito
+00001,cmdi,false,no,TN
+00009,ssrf,true,si,TP
+00010,ssrf,false,no,TN
+00012,xss,false,si,FP
+00020,cmdi,true,si,TP
+00025,sqli,false,si,FP
+00026,pathtraver,true,no,FN
+00035,xss,true,si,TP
+00057,codeinj,true,si,TP
+00059,pathtraver,false,no,TN
+00067,sqli,true,si,TP
+00083,codeinj,false,no,TN

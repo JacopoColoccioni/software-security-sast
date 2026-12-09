@@ -74,3 +74,21 @@
 - Gemini: TP 6, FP 2, FN 0, TN 4, TPR 100%, FPR 33,3%, Score +66,7%.
 - Qwen: TP 5, FP 2, FN 1, TN 4, TPR 83,3%, FPR 33,3%, Score +50,0%. 12 casi senza errori finali, 22 chiamate valide, 254,7 minuti.
 - Nota: con 12 casi (6 vulnerabili, 6 sicuri) ogni caso pesa circa 17 punti percentuali. La differenza tra Gemini e Qwen e' di un solo caso: valori indicativi, da leggere caso per caso.
+## Rilancio del caso 00031 (Gemini) e lettura dei falsi negativi di Semgrep
+
+**Rilancio di 00031.** Dopo aver aggiunto al runner `VIRTUAL_ENV` e `PATH` dell'ambiente
+virtuale per il sottoprocesso, il caso 00031 è stato rieseguito con Gemini e si è concluso
+senza errori in 54 s. La cartella del tentativo fallito è archiviata in
+`results/archivio/gemini_case_00031_errore_ambiente`. La causa dell'errore va quindi
+attribuita all'ambiente di esecuzione e non al modello. Nuovo punteggio Gemini sui 120
+casi: TPR 98,3 %, FPR 38,3 %, Score 60,0 (prima: 98,3 % / 38,3 % / +60,0 %).
+
+**Falsi negativi di Semgrep in parte dovuti allo scoring.** Per i casi 00009 e 00035 Semgrep
+ha segnalato la riga corretta, ma con una regola la cui CWE non è quella attesa dal
+benchmark: `dynamic-urllib-use-detected` dichiara CWE-939 (atteso 918, SSRF) e
+`render-template-string` dichiara CWE-96 (atteso 79, XSS). Lo scorer in modalità `cwe`
+non conta queste rilevazioni, quindi risultano falsi negativi. Semgrep ha guardato il
+punto giusto con l'etichetta sbagliata: il falso negativo è quindi in parte un effetto
+dello scoring e non solo dello strumento. Da riportare anche tra i limiti nel README.
+Il caso 00026 resta un falso negativo pieno: nessuna regola è scattata.
+Il caso 00031 ora ha un rapporto valido, ma non modifica nessuna delle classificazioni.
