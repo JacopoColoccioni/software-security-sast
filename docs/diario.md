@@ -92,3 +92,21 @@ punto giusto con l'etichetta sbagliata: il falso negativo è quindi in parte un 
 dello scoring e non solo dello strumento. Da riportare anche tra i limiti nel README.
 Il caso 00026 resta un falso negativo pieno: nessuna regola è scattata.
 Il caso 00031 ora ha un rapporto valido, ma non modifica nessuna delle classificazioni.
+
+## Analisi di sensibilità sul campione
+
+Domanda: il campione (6 categorie scelte in base a Vulnhuntr) favorisce Vulnhuntr perché
+Semgrep è cieco su pathtraver e ssrf? Ho rifatto il punteggio sulle sole 4 categorie
+sqli, xss, cmdi, codeinj, senza chiamare alcuna API (stesso SARIF, `--categories`).
+
+| Insieme | Strumento | TP/FP/FN/TN | TPR | FPR | Score |
+|---|---|---|---|---|---|
+| 6 categorie | Semgrep | 34/30/26/30 | 56,7% | 50,0% | +6,7 |
+| 6 categorie | Gemini | 59/23/1/37 | 98,3% | 38,3% | +60,0 |
+| 4 categorie | Semgrep | 34/30/6/10 | 85,0% | 75,0% | +10,0 |
+| 4 categorie | Gemini | 39/10/1/30 | 97,5% | 25,0% | +72,5 |
+
+Per differenza, su pathtraver e ssrf Gemini ottiene TP 20, FP 13, FN 0, TN 7 (TPR 100%,
+FPR 65%, Score +35), mentre Semgrep ottiene 0 (cieco). Togliendo le due categorie la
+differenza tra i due strumenti passa da 53,3 a 62,5 punti: la scelta del campione non
+gonfia il vantaggio di Gemini. Limite: Gemini è stato eseguito una sola volta.
