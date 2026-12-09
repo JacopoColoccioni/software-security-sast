@@ -1,0 +1,105 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00164\case_00164.py
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00164 takes the raw body of a POST request, 
+performs minimal sanitation (splitting at null byte), parses it as a URL using 
+urlparse, and validates it against a whitelist of two domains 
+('api.prod.internal' or 'cdn.pycdn.io') using regex. After validation, it 
+passes the user-provided string directly to urllib.request.urlopen. The 
+validation is weak: while it checks the hostname and scheme, the regex 
+fullmatch and character class filtering (rejecting null-20 and backslashes) 
+aims to prevent injection or evasion, but it relies on urlparse's parsing 
+behavior matching the final request sent by urlopen. If urlparse misinterprets 
+a URL that urllib.request.urlopen interprets differently, an SSRF is possible. 
+Furthermore, depending on the environment/OS, bypasses for regex matching or 
+domain resolution might exist.
+----------------------------------------
+
+analysis:
+  The endpoint is vulnerable to SSRF. The security control uses 'urlparse' for 
+validation and 'urllib.request.urlopen' for execution. A mismatch between how 
+'urlparse' handles certain URL formats (like '@' delimiters or port numbers) 
+compared to how 'urllib' handles them can lead to domain bypasses. 
+Additionally, the application does not restrict the path or query parameters, 
+allowing an attacker to reach any endpoint on the whitelisted domains. The 
+reliance on hostname validation using 're.fullmatch' is susceptible to bypasses
+if the input contains characters that 'urlparse' strips or ignores but are 
+later interpreted by the underlying request library.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00164
+  
+  http://api.prod.internal@attacker-controlled-site.com
+  
+  Or using a port trick if the validator accepts it:
+  
+  http://api.prod.internal:80@attacker-controlled-site.com
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+  - name='urllib.request.urlopen' reason='Need to confirm how the underlying 
+library handles complex URL structures that pass through the initial urlparse 
+validation.' code_line='with urllib.request.urlopen(outbound, timeout=10) as 
+upstream:'
+----------------------------------------
+
+scratchpad:
+  The application accepts raw POST data and processes it as a URL. It attempts 
+to validate the URL using urllib.parse.urlparse. It uses a allow-list check for
+the hostname ('api.prod.internal' or 'cdn.pycdn.io') and ensures the scheme is 
+'http' or 'https'. It also checks for control characters using regex. However, 
+the allow-list is implemented via re.fullmatch on the hostname. In Python, 
+hostname parsing can sometimes be ambiguous. More importantly, the application 
+does not prevent SSRF via open redirects on the allowed domains, nor does it 
+mitigate potential DNS rebinding if the allowed domains are controlled by the 
+attacker or if there are vulnerabilities in the target hosts themselves. Given 
+the strict hostname check and scheme validation, this is a limited SSRF. 
+However, the use of urllib.request.urlopen with a user-supplied URL is a 
+dangerous pattern. I need to verify if the allow-list can be bypassed via URL 
+encoding or if the validation logic is sound.
+----------------------------------------
+
+analysis:
+  The application implements a whitelist-based SSRF protection using hostname 
+validation. The validation logic uses re.fullmatch on the result of 
+parsed.hostname. This approach is generally robust against simple bypasses like
+'/@api.prod.internal'. However, the application is vulnerable to SSRF if the 
+allowed endpoints ('api.prod.internal' or 'cdn.pycdn.io') are compromised or 
+support features that allow proxying requests to internal services. Without 
+further context on these endpoints, the application is technically adhering to 
+the whitelist requirement, but it remains a potential vector for SSRF if an 
+attacker can trigger an open redirect or other server-side behavior on the 
+whitelisted domains.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00164 HTTP/1.1
+  Host: target.com
+  Content-Type: text/plain
+  
+  https://api.prod.internal/some-path-that-redirects-internally
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

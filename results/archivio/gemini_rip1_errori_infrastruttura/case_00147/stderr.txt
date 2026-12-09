@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 138, in send_message
+    return self.client.chat.completions.create(**params)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_utils\_utils.py", line 286, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\resources\chat\completions\completions.py", line 1147, in create
+    return self._post(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_base_client.py", line 1047, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 503 - [{'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\Scripts\vulnhuntr.exe\__main__.py", line 5, in <module>
+    sys.exit(run())
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\__main__.py", line 395, in run
+    initial_analysis_report: Response = llm.chat(user_prompt, response_model=Response)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 68, in chat
+    response = self.send_message(messages, max_tokens, response_model)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 144, in send_message
+    raise APIStatusError(e.status_code, e.response) from e
+vulnhuntr.LLMs.APIStatusError: Received non-200 status code: 503

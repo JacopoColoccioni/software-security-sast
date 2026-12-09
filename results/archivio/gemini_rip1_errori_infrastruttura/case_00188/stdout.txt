@@ -1,0 +1,44 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00188\case_00188.py
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00188 accepts a header 'X-Custom-Header' 
+from the user request. This value is read via 
+request.headers.get('X-Custom-Header', ''), converted to a string, and then 
+processed by urllib.parse.urlparse(). The resulting hostname attribute is 
+passed directly into socket.create_connection(). Since the user controls the 
+input header and this input is used to determine the host for a network 
+connection initiated by the server, this is a clear SSRF vulnerability. No 
+sanitization or validation of the hostname is performed before the connection 
+attempt.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF) in the 
+BenchmarkTest00188 endpoint. An attacker can control the 'X-Custom-Header' 
+header, which is passed to urllib.parse.urlparse(). The hostname derived from 
+this input is then used to establish a socket connection via 
+socket.create_connection. This allows an attacker to perform internal network 
+scanning, probe for open ports on the local machine (e.g., localhost), or reach
+internal services not exposed to the public internet. No authentication or 
+allow-listing of hosts is present.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target>/BenchmarkTest00188 -H 'X-Custom-Header: 
+http://127.0.0.1:8080'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

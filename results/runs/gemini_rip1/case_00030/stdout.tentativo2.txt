@@ -1,0 +1,45 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00030\case_00030.py
+----------------------------------------
+
+scratchpad:
+  The application at BenchmarkTest00030 takes a GET parameter 'id' from the 
+request. This 'user_id' is then converted to a string and used directly within 
+a raw SQL query string via sqlalchemy.text. The application attempts a weak 
+sanitization by replacing double quotes with two double quotes, but it fails to
+protect against other SQL injection vectors because the entire input string is 
+directly concatenated into the SQL statement, specifically the table name 
+position. An attacker can inject arbitrary SQL commands by closing the string 
+or introducing new clauses. Since the input is used as a table name in a FROM 
+statement, an attacker can perform blind SQL injection or potentially execute 
+subqueries to exfiltrate data from other tables in the database.
+----------------------------------------
+
+analysis:
+  The vulnerability is a classic SQL Injection (SQLI) in the 
+`BenchmarkTest00030` route. The user-controlled variable `user_id` is passed 
+directly into a f-string, which is then concatenated into a string template for
+`text()`. Even though the code replaces double quotes, this is insufficient to 
+prevent SQL injection. An attacker can provide a crafted payload to break out 
+of the SQL syntax or perform unauthorized queries. Because the input is used as
+a table name, it provides a high-impact vector for data exfiltration.
+----------------------------------------
+
+poc:
+  curl -X POST 
+'http://localhost:5000/BenchmarkTest00030?id=users%20UNION%20SELECT%20name%20FR
+OM%20users--'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SQLI
+----------------------------------------
+
+context_code:
+----------------------------------------
+

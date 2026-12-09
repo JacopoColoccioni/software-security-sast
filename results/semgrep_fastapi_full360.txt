@@ -1,0 +1,117 @@
+﻿BenchProctor score_sarif.py 2.0
+  answer key: expectedresults-2026.12.01.csv sha256 5e8449649755452ecd483458c9a7e6652be1157238e04865c2306fa52d19feab
+  sarif: semgrep_fastapi.sarif sha256 1a5f969433d50754bd6a78e2554f937a80144c1a6bedc4a23ecb58eef613bcc6
+  tool: Semgrep OSS 1.188.0
+
+Mode: filename + CWE family matching
+
+==============================================================================
+CATEGORY-AVERAGED SCORING (macro-averaged)
+==============================================================================
+
+Each category is weighted equally regardless of test count.
+Each category is scored independently and averaged.
+
+Category         CWE        TPR     FPR   Score
+--------------------------------------------------
+cmdi             78      100.0%  100.0%   +0.0%
+codeinj          94      100.0%  100.0%   +0.0%
+deserial         502      70.0%    0.0%  +70.0%
+intoverflow      190       0.0%    0.0%   +0.0%
+ldapi            90        0.0%    0.0%   +0.0%
+null_deref       476       0.0%    0.0%   +0.0%
+pathtraver       22        0.0%    0.0%   +0.0%
+redirect         601       0.0%    0.0%   +0.0%
+securecookie     614       0.0%    0.0%   +0.0%
+sqli             89       70.0%   40.0%  +30.0%
+ssrf             918       0.0%    0.0%   +0.0%
+trustbound       501       0.0%    0.0%   +0.0%
+weakcipher       327      40.0%    0.0%  +40.0%
+weakhash         328       0.0%    0.0%   +0.0%
+weakrand         330       0.0%    0.0%   +0.0%
+xpathi           643       0.0%    0.0%   +0.0%
+xss              79       90.0%   80.0%  +10.0%
+xxe              611      30.0%   40.0%  -10.0%
+--------------------------------------------------
+MACRO AVERAGE             27.8%   20.0%   +7.8%
+
+==============================================================================
+FLAT AGGREGATE SCORING
+==============================================================================
+
+Category         CWE    TP    FP    FN    TN        TPR     FPR   Score
+------------------------------------------------------------------------------
+cmdi             78     10    10    0     0      100.0%  100.0%   +0.0%
+codeinj          94     10    10    0     0      100.0%  100.0%   +0.0%
+deserial         502    7     0     3     10      70.0%    0.0%  +70.0%
+intoverflow      190    0     0     10    10       0.0%    0.0%   +0.0%
+ldapi            90     0     0     10    10       0.0%    0.0%   +0.0%
+null_deref       476    0     0     10    10       0.0%    0.0%   +0.0%
+pathtraver       22     0     0     10    10       0.0%    0.0%   +0.0%
+redirect         601    0     0     10    10       0.0%    0.0%   +0.0%
+securecookie     614    0     0     10    10       0.0%    0.0%   +0.0%
+sqli             89     7     4     3     6       70.0%   40.0%  +30.0%
+ssrf             918    0     0     10    10       0.0%    0.0%   +0.0%
+trustbound       501    0     0     10    10       0.0%    0.0%   +0.0%
+weakcipher       327    4     0     6     10      40.0%    0.0%  +40.0%
+weakhash         328    0     0     10    10       0.0%    0.0%   +0.0%
+weakrand         330    0     0     10    10       0.0%    0.0%   +0.0%
+xpathi           643    0     0     10    10       0.0%    0.0%   +0.0%
+xss              79     9     8     1     2       90.0%   80.0%  +10.0%
+xxe              611    3     4     7     6       30.0%   40.0%  -10.0%
+------------------------------------------------------------------------------
+TOTAL                   50    36    130   144     27.8%   20.0%   +7.8%
+
+==============================================================================
+NAMING PRECISION (beside the score, never part of it)
+==============================================================================
+
+How precisely the detected cases were named: 1.0 when the finding names
+the case's class and no other benchmark class, 1/k when it names k classes.
+
+Category         CWE       TP Precision
+----------------------------------------
+cmdi             78        10     1.000
+codeinj          94        10     1.000
+deserial         502        7     1.000
+intoverflow      190        0       n/a
+ldapi            90         0       n/a
+null_deref       476        0       n/a
+pathtraver       22         0       n/a
+redirect         601        0       n/a
+securecookie     614        0       n/a
+sqli             89         7     1.000
+ssrf             918        0       n/a
+trustbound       501        0       n/a
+weakcipher       327        4     1.000
+weakhash         328        0       n/a
+weakrand         330        0       n/a
+xpathi           643        0       n/a
+xss              79         9     1.000
+xxe              611        3     1.000
+----------------------------------------
+ALL DETECTIONS             50     1.000
+
+==============================================================================
+SUMMARY
+==============================================================================
+
+  Total test cases:       360
+  Vulnerable (ground truth): 180
+  Safe (ground truth):    180
+  Vulnerable/safe split:  50/50
+  Tests with findings:    86
+  SARIF results read:     176 (176 are findings after the no-problem filter)
+  Findings on a case:     174  (on no case the key names: 2)
+  On a case, other class: 49 (named a different benchmark class, not counted as detected)
+
+  Flat Score:             +7.8%
+  Category-Averaged:      +7.8% (macro-averaged)
+  Naming precision:       1.000 over 50 detections (beside the score)
+
+  Score interpretation:
+    +100%  Perfect (catches everything, zero false alarms)
+       0%  No measured discrimination (TPR equals FPR; flag-everything
+           and flag-nothing both land here)
+    -100%  Perfectly wrong (flags safe, misses vulnerable)
+

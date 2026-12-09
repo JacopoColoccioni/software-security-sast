@@ -1,0 +1,83 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00185\case_00185.py
+----------------------------------------
+
+scratchpad:
+  The application contains a Flask route '/BenchmarkTest00185' which accepts a 
+POST request. It retrieves the 'multipart_field' parameter from the form data. 
+This data is then processed using str(multipart_value).partition('\x00') to 
+truncate the input at the first null byte. The resulting 'data' string is 
+passed directly into requests.get(), which performs an outbound HTTP request. 
+Because the user input 'data' is passed to requests.get() without validation or
+allowlisting of the target URL/host, this constitutes a clear SSRF 
+vulnerability. The null byte truncation attempt might have been intended as a 
+primitive sanitization measure, but it is insufficient to prevent SSRF as 
+attackers can control the URL prefix before the null byte.
+----------------------------------------
+
+analysis:
+  The code exhibits a Server-Side Request Forgery (SSRF) vulnerability. The 
+application takes a user-controlled 'multipart_field' value from an HTTP 
+request and uses it as the URL for an outbound 'requests.get()' call. The 
+attempt to truncate the input at a null byte is ineffective against URL-based 
+attacks, as the attacker can simply provide the target URL in the field. An 
+attacker can supply any URL to the backend, enabling them to scan internal 
+networks, access metadata services, or perform actions on other internal 
+services accessible to the server.
+----------------------------------------
+
+poc:
+  curl -X POST -F 'multipart_field=http://internal-service.local/admin' 
+http://target-domain.com/BenchmarkTest00185
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at BenchmarkTest00185 retrieves a 'multipart_field' parameter
+from a POST request. It performs a rudimentary null-byte termination by 
+splitting the string at '\x00'. The resulting 'data' string is then passed 
+directly as the URL parameter to 'requests.get()'. There is no validation of 
+the URL (protocol, domain, or path). This allows an attacker to control the 
+target URL, leading to a critical Server-Side Request Forgery (SSRF) 
+vulnerability. The code does not use any allowlists or blocklists for domains 
+or protocols.
+----------------------------------------
+
+analysis:
+  The application suffers from an unauthenticated SSRF vulnerability. The user 
+input 'multipart_field' is directly consumed by 'requests.get()', which 
+supports various protocols beyond HTTP/S, such as 'file://', 'gopher://', and 
+'dict://'. By sending a crafted POST request, an attacker can force the server 
+to perform arbitrary network requests, potentially accessing internal 
+resources, cloud metadata services, or scanning local ports. The null-byte 
+trick implemented is ineffective as a security control and does not prevent the
+underlying SSRF.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00185 -F 
+'multipart_field=http://169.254.169.254/latest/meta-data/'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

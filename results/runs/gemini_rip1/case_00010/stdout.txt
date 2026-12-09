@@ -1,0 +1,99 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00010\case_00010.py
+----------------------------------------
+
+scratchpad:
+  The application handles a POST request at '/BenchmarkTest00010'. It extracts 
+the 'Origin' header from the request, which is then used as the URL for a 
+'requests.get()' call. Although there is a check using 'urlparse' and regex to 
+validate the hostname against a whitelist ('api.prod.internal' or 
+'cdn.pycdn.io'), the validation logic contains a potential bypass. 
+Specifically, 'urlparse' might behave unexpectedly depending on how the input 
+string is crafted, and regex matching only against the 'hostname' might allow 
+for subdomains if the regex were not strict, though here it uses 
+'re.fullmatch'. The primary concern is Server-Side Request Forgery (SSRF). The 
+code directly takes user input from the 'Origin' header, performs minimal 
+sanitization, and uses it in a server-side network request via the 'requests' 
+library. Since 'requests' follows the URL provided by the user (after passing 
+the check), this is a classic SSRF vulnerability.
+----------------------------------------
+
+analysis:
+  The vulnerability is a Server-Side Request Forgery (SSRF). The application 
+takes the 'Origin' HTTP header, validates it against a limited allowlist using 
+'urlparse' and 're.fullmatch', and then executes an outbound HTTP request using
+the 'requests.get()' function. An attacker can supply a malicious URL that 
+passes the regex (e.g., by ensuring the hostname matches 'api.prod.internal' or
+'cdn.pycdn.io') but leads to unintended targets, such as internal services that
+may not be publicly accessible, potentially exposing sensitive information or 
+internal APIs.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'Origin: http://api.prod.internal@attacker.com/' 
+http://target-app/BenchmarkTest00010. Depending on the version of the 
+'requests' library and how it parses the user-supplied string, an attacker 
+might be able to trick the internal 'requests.get()' call into querying an 
+attacker-controlled server while the application's validator sees the 
+whitelisted domain.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application uses request.headers.get('Origin') as the source of 
+user-controlled input. This input is subjected to several checks: 1) urlparse()
+parsing, 2) scheme must be http or https, 3) must not contain control 
+characters or backslashes, and 4) hostname must match exactly either 
+'api.prod.internal' or 'cdn.pycdn.io'. The requests.get() function then takes 
+this URL. The vulnerability lies in the fact that the check 
+'re.fullmatch("^(api\.prod\.internal|cdn\.pycdn\.io)$", parsed.hostname or '')'
+only validates the hostname, not the entire URL structure. While the hostname 
+is restricted, the scheme and the rest of the path are still under attacker 
+control. However, the requirement of 'parsed.scheme not in ("http", "https")' 
+acts as a strong barrier against schemes like file:// or gopher://. The logic 
+appears to prevent standard SSRF. However, if the target infrastructure 
+resolves hostnames differently or if there is an open redirect or path 
+traversal vulnerability on the allowed domains, this could be bypassed. The 
+current implementation is restrictive. I have determined no immediate bypass 
+because the scheme is locked to http/https and the hostname is strictly 
+whitelisted via regex.
+----------------------------------------
+
+analysis:
+  The code implements a whitelist-based validation for the hostname and 
+enforces an HTTP/HTTPS scheme. Because the hostname is strictly checked using a
+regular expression that only allows two specific domains, and the scheme is 
+validated to prevent protocol smuggling (e.g., file://), the risk of 
+traditional SSRF is significantly mitigated. The most likely attack surface 
+remaining would be if the whitelisted domains themselves (api.prod.internal or 
+cdn.pycdn.io) are vulnerable to open redirects or if the internal network is 
+susceptible to DNS rebinding. Without further context on these external 
+domains, the code itself follows secure coding practices for hostname 
+validation.
+----------------------------------------
+
+poc:
+  None
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+----------------------------------------
+
+context_code:
+----------------------------------------
+

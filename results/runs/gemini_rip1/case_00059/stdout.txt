@@ -1,0 +1,89 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00059\case_00059.py
+----------------------------------------
+
+scratchpad:
+  The application accepts a POST request at /BenchmarkTest00059. The request 
+body is extracted as a string using request.get_data(as_text=True). This raw 
+data is passed into the FormData dataclass. Then, the 'payload' is passed 
+directly to os.path.basename(). The result of os.path.basename() is joined with
+'/var/app/data' using os.path.join. Finally, 
+Path(checked_path).write_text('data') is called. The use of os.path.basename() 
+is a common mitigation technique intended to prevent path traversal, as it 
+strips directory separators. However, if the attacker can control the filename,
+they can overwrite any file within /var/app/data/. Since the path is restricted
+to a subdirectory, this is a limited Arbitrary File Overwrite (AFO). I need to 
+determine if there are any other ways to break out of the directory or if the 
+server environment allows symlink attacks or similar exploits.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Arbitrary File Overwrite (AFO). The input 
+'data' comes from the POST request body. It is passed through 
+os.path.basename(), which prevents directory traversal (e.g., ../), but it 
+still allows an attacker to control the filename within the '/var/app/data/' 
+directory. An attacker can create or overwrite arbitrary files inside this 
+directory. If the application environment or other processes rely on files 
+within this directory for configuration or execution, this could lead to 
+further exploitation.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost/BenchmarkTest00059 -d 
+'existing_file_in_data_dir.txt'
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application listens on the '/BenchmarkTest00059' endpoint and accepts 
+POST requests. It extracts the raw body of the request as 'raw_body' using 
+'request.get_data(as_text=True)'. This 'raw_body' is stored in the 'payload' 
+attribute of a 'FormData' object. The code then calls 'os.path.basename(data)' 
+on this user-controlled input and joins it with the base directory 
+'/var/app/data'. Finally, it writes the string 'data' into the resulting path 
+using 'Path(checked_path).write_text('data')'. Since 'os.path.basename' only 
+strips the leading directory components, it does not prevent an attacker from 
+providing a filename that, when joined with '/var/app/data/', allows the 
+creation of a file in that directory. While this specifically limits the attack
+to the '/var/app/data/' directory, it constitutes an Arbitrary File Overwrite 
+vulnerability within that scope, as the filename is entirely determined by user
+input.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to an Arbitrary File Overwrite (AFO). The input
+'raw_body' from the POST request is passed directly into 'os.path.basename()', 
+and the result is used to construct a file path in '/var/app/data/'. An 
+attacker can provide any filename (e.g., 'config.php', 'shell.py', '.htaccess')
+to overwrite existing files or create new files in that directory. The 
+'os.path.basename' function is insufficient for security purposes as it only 
+protects against directory traversal characters (like '..') but allows the 
+creation or overwriting of arbitrary files within the target directory.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00059 -d 'shell.py'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

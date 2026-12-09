@@ -1,0 +1,5 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00233\case_00233.py
+----------------------------------------
+

@@ -1,0 +1,43 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00188\case_00188.py
+----------------------------------------
+
+scratchpad:
+  The application is a Flask app exposing an endpoint /BenchmarkTest00188. This
+endpoint reads the 'X-Custom-Header' from the incoming request. It then splits 
+this header by commas, joins them with spaces, and passes the resulting string 
+directly into urllib.parse.urlparse(). The hostname derived from this URL is 
+then passed to socket.create_connection(), which establishes a TCP connection 
+to the host on port 80. The user controls the input header, which is passed to 
+urlparse, which in turn determines the target of a socket connection. This is a
+classic SSRF pattern.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF). The 
+user-supplied input from 'X-Custom-Header' is used to influence the destination
+of a network connection initiated by the server. Because the server uses 
+socket.create_connection() with a hostname derived from the user input, an 
+attacker can force the server to initiate connections to arbitrary internal or 
+external hosts. This can be used to scan internal networks, interact with 
+internal services that do not require authentication, or perform other 
+network-based attacks.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'X-Custom-Header: internal-service.local' 
+http://<target_host>/BenchmarkTest00188
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

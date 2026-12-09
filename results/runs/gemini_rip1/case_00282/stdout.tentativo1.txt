@@ -1,0 +1,104 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00282\case_00282.py
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00282 takes an 'X-Custom-Header' from the 
+request. It parses this input using urlparse. It applies a whitelist check 
+against the hostname (api.prod.internal or cdn.pycdn.io). It then uses 
+socket.create_connection to connect to the parsed hostname. The vulnerability 
+is a potential SSRF via socket.create_connection. The code uses 
+re.search(r"[\x00-\x20\\]", data) to block control characters or backslashes, 
+and re.fullmatch for the allowed hostnames. The target_url is taken directly 
+from the header_value. I need to evaluate if the urlparse behavior regarding 
+port or path information allows for bypassing the socket.create_connection call
+parameters, specifically if an attacker can control the port or reach other 
+services if the DNS is poisoned or through internal network scanning.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00282 is vulnerable to SSRF. While there is a 
+whitelist for the hostname, the socket.create_connection function receives the 
+hostname parsed from the user-provided input. Although the regex constraints 
+appear strict (limiting to specific hostnames), an attacker could potentially 
+use the SSRF to port scan internal services or probe the network if the server 
+has access to internal endpoints that share those DNS names or if the 
+underlying DNS resolution can be manipulated. The use of 
+'socket.create_connection' with an externally influenced hostname is a classic 
+SSRF sink.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00282 -H 'X-Custom-Header: 
+http://api.prod.internal'
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  1. Reviewing the provided code: the function BenchmarkTest00282 extracts the 
+'X-Custom-Header' header from a POST request. 2. It parses this string as a URL
+using urllib.parse.urlparse. 3. It enforces several checks: the scheme must be 
+http/https, no control characters or backslashes are allowed, and the hostname 
+must exactly match 'api.prod.internal' or 'cdn.pycdn.io'. 4. The critical issue
+here is that socket.create_connection is called using the result of 
+urlparse(str(target_url)).hostname. 5. While the hostname validation seems 
+strict, the application performs no validation on the port. 6. An attacker can 
+supply a value like 'api.prod.internal:8080' or 'api.prod.internal:22'. 7. 
+Since 'api.prod.internal:8080' is a valid hostname for the regex parsing but 
+socket.create_connection uses the hostname extracted from the string, I need to
+check how urlparse interacts with the port component and if the 
+socket.create_connection allows bypassing local services via non-standard 
+ports. Actually, the regex '^(api\.prod\.internal|cdn\.pycdn\.io)$' for 
+parsed.hostname is strict. Wait, re.fullmatch will fail if the hostname 
+contains a port (e.g. 'api.prod.internal:8080' results in a hostname of 
+'api.prod.internal' but the full string is validated via the regex? No, the 
+code checks parsed.hostname). 8. If parsed.hostname is just 
+'api.prod.internal', then the socket connection is created to that host on port
+80. The bypass might involve DNS rebinding or simply that the validation is too
+narrow but sufficient for limited SSRF if the internal network is vulnerable.
+----------------------------------------
+
+analysis:
+  The code contains a potential SSRF vulnerability because, although it 
+validates the hostname against a whitelist, it does not validate the port, and 
+the destination is reachable from the server environment. While the hostname 
+restriction is quite tight ('api.prod.internal' or 'cdn.pycdn.io'), an attacker
+who can influence the internal DNS resolution (e.g., DNS Rebinding) or if these
+domains resolve to internal/sensitive infrastructure can perform SSRF. 
+Furthermore, the use of socket.create_connection(hostname, 80) forces port 80, 
+which limits the impact to services listening on port 80 on those specific 
+hosts. The reliance on DNS for security is the primary weakness.
+----------------------------------------
+
+poc:
+  Since the hostname must match exactly 'api.prod.internal' or 'cdn.pycdn.io', 
+the attacker can perform a DNS Rebinding attack. 1. Set up a malicious DNS 
+server that initially resolves 'api.prod.internal' to a harmless IP. 2. Send a 
+request with X-Custom-Header: http://api.prod.internal. 3. Before the 
+application makes the socket connection, change the DNS record to point 
+'api.prod.internal' to a target internal IP address (e.g., 169.254.169.254 or 
+other internal services).
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

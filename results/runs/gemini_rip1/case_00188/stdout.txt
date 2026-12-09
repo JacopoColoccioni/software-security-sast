@@ -1,0 +1,86 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00188\case_00188.py
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00188 takes an 'X-Custom-Header' header from
+a user request. It takes this header string, splits it by commas, and joins the
+parts with spaces. The resulting string is passed to 'urllib.parse.urlparse()'.
+The 'hostname' attribute extracted from this result is passed directly to 
+'socket.create_connection()'. This is a classic Server-Side Request Forgery 
+(SSRF) vulnerability. The application allows an attacker to control the 
+hostname argument of a network connection, enabling the server to scan internal
+networks, interact with internal services, or potentially trigger 
+vulnerabilities in reachable services. The logic is straightforward, and the 
+sink 'socket.create_connection' is directly influenced by the unvalidated user 
+header.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00188 is vulnerable to SSRF. User-provided input 
+in the 'X-Custom-Header' header is parsed as a URL, and the extracted hostname 
+is used to initiate a network connection via 'socket.create_connection'. Since 
+the code performs no validation or filtering on the hostname extracted from 
+'urllib.parse.urlparse', an attacker can specify arbitrary hostnames, including
+internal IP addresses, loopback addresses (127.0.0.1), or private cloud 
+metadata services (like 169.254.169.254). The splitting and joining of the 
+header string does not provide any security, as the resulting string is still 
+entirely controlled by the attacker.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target_app>/BenchmarkTest00188 -H 'X-Custom-Header: 
+127.0.0.1'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00188 accepts a 'X-Custom-Header' HTTP 
+header. This value is split by commas and joined by spaces. The resulting 
+string is passed to 'urllib.parse.urlparse().hostname', and the extracted 
+hostname is then used directly in 'socket.create_connection()'. There is no 
+validation of the hostname, allowing an attacker to specify any arbitrary 
+internal or external IP address or domain name. Since 
+'socket.create_connection' attempts a TCP connection to the specified target, 
+this constitutes a blind SSRF vulnerability where an attacker can perform port 
+scanning on internal infrastructure or reach external services. The use of 
+'urlparse' on user-controlled input without validation is a critical weakness.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF). The code
+reads the 'X-Custom-Header' from the incoming request, parses it as a URL 
+string, extracts the hostname, and initiates a socket connection to that host. 
+Because there is no check or whitelist for the hostname, an attacker can supply
+an internal IP address (e.g., 127.0.0.1, 169.254.169.254) or an arbitrary 
+domain to trigger a TCP handshake with that host. This can be exploited to 
+perform internal port scanning or bypass network perimeter security.
+----------------------------------------
+
+poc:
+  curl -H 'X-Custom-Header: 127.0.0.1:80' -X POST 
+http://target-domain/BenchmarkTest00188
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

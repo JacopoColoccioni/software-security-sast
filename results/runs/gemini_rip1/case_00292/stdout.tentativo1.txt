@@ -1,0 +1,81 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00292\case_00292.py
+----------------------------------------
+
+scratchpad:
+  The application is a Flask web app with an endpoint '/BenchmarkTest00292'. It
+takes a header value 'X-Custom-Header' from the incoming request. The variable 
+'data' is assigned the value of 'X-Custom-Header'. Then, 'Path('/var/app/data/'
++ str(data)).write_text('data')' is executed. This performs a file write 
+operation using unsanitized user input in the file path. This is a classic Path
+Traversal/Arbitrary File Overwrite vulnerability. An attacker can supply values
+like '../' to write files outside of the '/var/app/data/' directory.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Arbitrary File Overwrite (AFO) because the 
+user-controlled 'X-Custom-Header' is directly concatenated into a file path 
+string that is subsequently passed to 'Path().write_text()'. There is no 
+validation or sanitization of the 'data' variable to prevent directory 
+traversal or to restrict the file write location. This allows an attacker to 
+overwrite sensitive system files or application code, potentially leading to 
+Remote Code Execution if they can overwrite startup scripts or configuration 
+files.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost/BenchmarkTest00292 -H 'X-Custom-Header: 
+../../../tmp/evil.txt'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at BenchmarkTest00292 takes a header named 'X-Custom-Header' 
+directly from the request object. This value is assigned to the variable 
+'data'. The application then uses 'Path('/var/app/data/' + 
+str(data)).write_text('data')' to write a file to the filesystem. Since 'data' 
+is derived directly from user input without any sanitization or path 
+validation, an attacker can supply directory traversal sequences (e.g., ../../)
+to escape the '/var/app/data/' directory and overwrite arbitrary files on the 
+server where the application process has write permissions. This is a classic 
+Arbitrary File Overwrite (AFO) vulnerability. No further context is needed as 
+the vulnerability is fully contained within the provided file source.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00292' is vulnerable to Arbitrary File Overwrite 
+because it concatenates unsanitized user-provided input from the 
+'X-Custom-Header' HTTP header directly into a file path passed to 
+'Path.write_text()'. By injecting '..' sequences into the header, an attacker 
+can traverse out of the intended directory and overwrite critical configuration
+files, scripts, or SSH keys, potentially leading to Remote Code Execution or 
+complete system compromise.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'X-Custom-Header: ../../../home/app/.ssh/authorized_keys' 
+http://target-domain/BenchmarkTest00292 -d ''
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

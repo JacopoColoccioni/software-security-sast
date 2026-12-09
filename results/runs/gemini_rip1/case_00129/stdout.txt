@@ -1,0 +1,80 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00129\case_00129.py
+----------------------------------------
+
+scratchpad:
+  The application contains a Flask route '/BenchmarkTest00129' that extracts 
+the 'Referer' header from the incoming HTTP request. This 'referer_value' is 
+then passed directly into a 'subprocess.run' command with 'shell=True'. The 
+command is constructed using string concatenation: 'echo ' + str(data). Since 
+'referer_value' is entirely controlled by the remote user via the HTTP header, 
+this is a clear Remote Code Execution (RCE) vulnerability. An attacker can 
+inject arbitrary shell commands by terminating the echo command (e.g., using 
+semicolons or other shell operators) and executing their own malicious 
+payloads.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Remote Code Execution (RCE) via the 
+'Referer' header. The 'subprocess.run' function is called with 'shell=True', 
+which invokes the system shell. Because the user-provided 'Referer' header is 
+concatenated directly into the shell command string without any sanitization or
+escaping, an attacker can escape the 'echo' command context. For example, by 
+sending a Referer header containing '; id', the system will execute 'echo ; 
+id', effectively running the 'id' command on the server. There are no security 
+controls mitigating this risk in the provided code snippet.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'Referer: ; whoami' http://target-domain/BenchmarkTest00129
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application defines a route /BenchmarkTest00129 that accepts POST 
+requests. Inside this route, it retrieves the 'Referer' header from the 
+request. This header is then used directly in a subprocess.run() call with 
+shell=True. The 'echo' command is prepended with this unvalidated user input, 
+leading to a command injection vulnerability. An attacker can craft a Referer 
+header containing shell metacharacters like ';', '|', or '&&' to execute 
+arbitrary system commands on the server. The code path is complete from user 
+input (the header) to the sink (subprocess.run). No further context is required
+to confirm this RCE.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Remote Code Execution (RCE) via Command 
+Injection in the 'BenchmarkTest00129' function. The 'Referer' HTTP header, 
+which is user-controlled, is passed directly into a string that is executed as 
+a shell command using subprocess.run(..., shell=True). Because there is no 
+sanitization or validation of the input, an attacker can append malicious 
+commands to the 'echo' command, leading to full code execution under the 
+privileges of the application process.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00129 -H 'Referer: ; id > /tmp/pwned'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+----------------------------------------
+
+context_code:
+----------------------------------------
+

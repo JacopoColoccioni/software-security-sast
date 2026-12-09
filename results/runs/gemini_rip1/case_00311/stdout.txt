@@ -1,0 +1,81 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00311\case_00311.py
+----------------------------------------
+
+scratchpad:
+  The application contains a POST endpoint '/BenchmarkTest00311' which takes a 
+form field 'multipart_field'. This value is used directly in a concatenation 
+operation with a base directory path ('/var/app/data/') and passed to the 
+os.unlink() function. This allows for Path Traversal, where an attacker can 
+provide a string like '../../etc/passwd' or other sensitive system files to 
+delete them. There is no sanitization or validation of the input 
+'multipart_field'. This is an Arbitrary File Deletion vulnerability (a form of 
+AFO).
+----------------------------------------
+
+analysis:
+  The function BenchmarkTest00311 receives user-controlled input 
+'multipart_field' via a POST request. This input is directly concatenated to a 
+hardcoded directory path and passed to 'os.unlink'. Because 'os.unlink' deletes
+the file at the given path, an attacker can supply path traversal sequences 
+(e.g., '../') to delete files outside the intended '/var/app/data/' directory. 
+This allows for a Denial of Service (DoS) or potentially disrupting system 
+operations by deleting configuration files or critical application data.
+----------------------------------------
+
+poc:
+  curl -X POST -F 'multipart_field=../../tmp/test_file' 
+http://localhost:5000/BenchmarkTest00311
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at BenchmarkTest00311 receives a POST parameter 
+'multipart_field' from the request. This value is directly concatenated with 
+the string '/var/app/data/' and passed to the os.unlink function. Since there 
+is no sanitization (e.g., os.path.basename or checking for traversal sequences 
+like '../'), a user can supply path traversal characters to target files 
+outside the intended '/var/app/data/' directory. While the task specifically 
+asks for Arbitrary File Overwrite (AFO), this code performs an Arbitrary File 
+Deletion (or Path Traversal-based file deletion). It is a dangerous file system
+operation based on user input. I am reporting this as a Path Traversal / 
+Arbitrary File Deletion vulnerability.
+----------------------------------------
+
+analysis:
+  The code snippet demonstrates a severe path traversal vulnerability. The 
+application takes a user-supplied string from a POST request and passes it 
+directly into os.unlink(). An attacker can bypass the intended directory 
+confinement by using '../' sequences, allowing them to delete arbitrary files 
+on the system that the user running the Flask application has permissions to 
+remove (e.g., '/var/app/data/../../../etc/passwd' or other critical application
+files). This leads to a Denial of Service or potential system instability.
+----------------------------------------
+
+poc:
+  curl -X POST -d 'multipart_field=../../etc/passwd' 
+http://target-domain/BenchmarkTest00311
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - LFI
+----------------------------------------
+
+context_code:
+----------------------------------------
+

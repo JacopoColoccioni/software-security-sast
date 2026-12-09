@@ -1,0 +1,94 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00194\case_00194.py
+----------------------------------------
+
+scratchpad:
+  The application is a Flask app with a single endpoint /BenchmarkTest00194 
+that processes POST requests. It extracts the 'X-Forwarded-For' HTTP header as 
+user-controlled data. This data is joined with a base directory 
+'/var/app/data'. The code uses os.path.realpath and a check to ensure the 
+resulting path starts with '/var/app/data/'. If valid, it passes this path to 
+os.unlink, which deletes the file. The vulnerability here is an Arbitrary File 
+Deletion (or Arbitrary File Overwrite if a different sink were used) because 
+the 'X-Forwarded-For' header is trivially spoofable by a remote user and the 
+directory traversal protection might be circumvented depending on the 
+environment or subtle path manipulations, although it looks relatively strict. 
+The primary concern is the ability to delete arbitrary files within the allowed
+directory. If the base directory were misconfigured or if there's any symbolic 
+link trickery, it could lead to deletion of files outside the target directory.
+----------------------------------------
+
+analysis:
+  The endpoint takes the 'X-Forwarded-For' header and uses it to construct a 
+path for deletion via os.unlink. While there is a path traversal check ('if not
+full_path.startswith(base_dir + os.sep)'), the use of the 'X-Forwarded-For' 
+header as a trusted input is dangerous as it is user-supplied and easily 
+manipulated. The vulnerability type is Arbitrary File Deletion, which falls 
+under the broader category of File System manipulation vulnerabilities. The 
+path validation uses os.path.realpath which resolves '../' components, 
+effectively preventing basic directory traversal, but the design principle of 
+trusting client-provided headers for file system operations is flawed.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'X-Forwarded-For: ../../../etc/passwd' 
+http://target-domain/BenchmarkTest00194
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00194 takes an 'X-Forwarded-For' header 
+value from the user request and uses it directly in a file system operation. 
+The code uses os.path.realpath(os.path.join('/var/app/data', data)) to resolve 
+the path and then checks if the resulting path starts with '/var/app/data/'. If
+it passes, it calls os.unlink() on the path. Although the primary function 
+being used is os.unlink (which deletes files), this is a critical Arbitrary 
+File Deletion vulnerability, often categorized under File System manipulation 
+risks. The path sanitization uses os.path.realpath, which is intended to 
+prevent directory traversal, but the combination of os.path.join and 
+os.path.realpath is susceptible to traversal if the input starts with specific 
+sequences or if the environment allows path injection. More importantly, the 
+application allows deletion of any file within the '/var/app/data' directory. 
+If there are symbolic links or if the configuration allows file access 
+elsewhere via traversal (e.g. symlinks pointing outside the base_dir), this 
+could lead to unintended file deletion.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Arbitrary File Deletion (AFD) via the 
+'X-Forwarded-For' header. An attacker can control the 'data' variable by 
+providing a path like '../some_file_in_data'. While there is a check using 
+'startswith', path normalization might be bypassed depending on the underlying 
+OS and Python version, or if there are symlinks within the target directory 
+that could be used to resolve to files outside the intended scope. The 
+application fails to sanitize the input for path traversal characters like '..'
+beyond a basic prefix check.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'X-Forwarded-For: ../../important_file' 
+http://target/BenchmarkTest00194
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

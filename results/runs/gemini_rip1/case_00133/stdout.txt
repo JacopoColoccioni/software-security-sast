@@ -1,0 +1,99 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00133\case_00133.py
+----------------------------------------
+
+scratchpad:
+  The application contains a Flask route '/BenchmarkTest00133' that accepts a 
+'X-Custom-Header' header. The code attempts to parse this header as JSON. If 
+that fails, it uses the raw string. The input is then validated against a 
+regex: '^+$'. This regex allows several special characters including '.', '#', 
+'~', and '-'. Finally, the string is concatenated directly into a path: 
+'/var/app/data/' + str(processed). This results in a Path object, and 
+'.write_text('data')' is called on it. The use of 'Path('/var/app/data/' + 
+str(processed))' is vulnerable to directory traversal/path injection because 
+the input is not sanitized against parent directory references (e.g., '..'). 
+Although the regex forbids slashes ('/'), the combination of './' or '..' might
+not be strictly caught depending on OS-specific path resolution, but standard 
+directory traversal with '..' is blocked by the lack of slashes in the regex. 
+However, an attacker can create or overwrite files within '/var/app/data/' 
+using non-slash characters. If the application environment or web server 
+supports path normalization or special character expansion, this could lead to 
+arbitrary file creation.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to an Arbitrary File Overwrite (AFO) because it
+takes user-controlled input from the 'X-Custom-Header' header and uses it to 
+construct a file path without sufficient path normalization or validation to 
+prevent directory traversal or file path manipulation. While the regex '^+$' 
+prevents traditional '../' traversal (due to the absence of '/'), it still 
+allows for the creation of files within the '/var/app/data/' directory or 
+potential symlink-based attacks if the underlying OS allows for it. The lack of
+strict filename validation makes the application susceptible to file system 
+manipulation.
+----------------------------------------
+
+poc:
+  curl -H 'X-Custom-Header: ../../../tmp/shell.txt' 
+http://localhost:5000/BenchmarkTest00133 -X POST
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+  - name='pathlib' reason='Verify behavior of Path concatenation with relative 
+path components on the target environment.' code_line="Path('/var/app/data/' + 
+str(processed)).write_text('data')"
+----------------------------------------
+
+scratchpad:
+  The application at BenchmarkTest00133 processes a 'X-Custom-Header' header 
+from the user. It attempts to parse it as JSON or treats the header value 
+directly as a string. It then validates this input against a regex '^+$'. 
+Finally, it constructs a file path using Path('/var/app/data/' + 
+str(processed)) and writes the string 'data' to it using .write_text(). The 
+regex allows characters like '.', ' ', '#', '~', and '-'. Critically, the regex
+does not exclude the '.' character or sequences like '..', which are 
+fundamental to directory traversal. While the regex restricts characters to a 
+whitelist, it allows enough characters to perform a directory traversal attack 
+by using '..' to escape the intended '/var/app/data/' directory. Since the 
+application concatenates the directory string directly with the user input, an 
+attacker can supply '..%2f..%2f..%2fhome%2fuser%2fmalicious' or similar if they
+can bypass the regex or exploit the allowed character set.
+----------------------------------------
+
+analysis:
+  The vulnerability is an Arbitrary File Overwrite (AFO) via Path Traversal. 
+Although there is a regex validation, the allowed character set includes '.' 
+(dot), which enables traversal. The application fails to sanitize the path or 
+use safe path join methods (like pathlib's .joinpath() or os.path.join() with 
+validation). An attacker can overwrite sensitive files outside the 
+'/var/app/data/' directory by providing a crafted filename that utilizes '..' 
+segments. The regex '^+$' permits these segments. Because the application uses 
+'Path('/var/app/data/' + str(processed))', the string concatenation is 
+vulnerable to traversal.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'X-Custom-Header: ../../tmp/exploit' 
+http://localhost:5000/BenchmarkTest00133
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

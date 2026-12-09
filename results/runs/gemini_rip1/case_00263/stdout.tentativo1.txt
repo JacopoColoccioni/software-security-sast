@@ -1,0 +1,110 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00263\case_00263.py
+----------------------------------------
+
+scratchpad:
+  The application contains an endpoint /BenchmarkTest00263/<path_param> which 
+accepts user input and performs an HTTP request to that input using 
+urllib.request.urlopen. This is a classic SSRF sink. Security controls involve 
+a regex check for forbidden characters and a host whitelist (api.prod.internal 
+or cdn.pycdn.io). The validation is performed using re.fullmatch on the 
+hostname parsed by urlparse. A potential bypass could exist if the regex or 
+urlparse interpretation differs from how urllib handles the actual URL string, 
+or if there is an open redirect/vulnerability in the internal targets, but the 
+current configuration is quite strict. The application prevents redirects via a
+custom opener. I need to confirm if there are any surrounding components that 
+handle internal routing or if there are known issues with the way urlparse 
+validates hostnames compared to how urllib performs the request.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SSRF because it performs an outgoing HTTP 
+request to a user-provided URL. While there is a whitelist of domains 
+(api.prod.internal, cdn.pycdn.io), the input is passed directly to the Request 
+object. If the allowed domains are susceptible to SSRF or if the host 
+validation logic can be bypassed via unconventional URL formatting (e.g., 
+embedding credentials or port numbers that might confuse the regex or the 
+parser), an attacker could reach unintended internal services.
+----------------------------------------
+
+poc:
+  curl -X POST 
+'http://localhost:5000/BenchmarkTest00263/https://api.prod.internal@attacker.co
+m/' (if validation allows) or targeting an endpoint on the allowed domains that
+performs secondary requests.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application defines a route /BenchmarkTest00263/<path_param> which 
+accepts a path parameter. This parameter is used directly in 
+urllib.request.urlopen. The code attempts to validate the input using urlparse 
+and regex. It checks if the scheme is http/https, prevents control 
+characters/backslashes, and enforces a hostname whitelist ('api.prod.internal' 
+or 'cdn.pycdn.io') using re.fullmatch. However, the regex 
+'^(api\.prod\.internal|cdn\.pycdn\.io)$' combined with urlparse is potentially 
+vulnerable. Specifically, urlparse behavior on malformed input or inputs 
+missing protocols might allow bypasses. For example, if the input is 
+constructed to pass the regex check but still interpreted by urlopen in a way 
+that points to unintended internal targets or uses CRLF injection (though 
+mitigated by the regex), it poses an SSRF risk. The validation logic is quite 
+strict, but 'path_param' is a path-like segment in Flask. If the input is 
+'http://api.prod.internal@attacker.com', it may bypass the hostname check. 
+Actually, the regex enforces the full string must match the hostname. The 
+critical flaw is that 'path_param' can be an entire URL. If I provide 
+'http://api.prod.internal:80@attacker.com', urlparse will identify 
+'api.prod.internal:80' as the netloc, which might fail the fullmatch check, but
+if the regex allows ':' in the hostname check it might be okay. Wait, the regex
+is ^(api\.prod\.internal|cdn\.pycdn\.io)$. The hostname MUST be exactly one of 
+those two. This effectively prevents host-based bypasses like userinfo 
+injection. However, the use of 'urllib.request.urlopen' is inherently dangerous
+if the underlying library has quirks in how it handles the resolved URL. Given 
+the strict regex, I need to check if there are any subtle ways to satisfy the 
+regex while reaching an internal service, or if the regex is simply too 
+restrictive to allow for meaningful SSRF.
+----------------------------------------
+
+analysis:
+  The application implements a strict whitelist for the hostname in the 
+requested URL using `re.fullmatch` on the result of `urlparse.hostname`. 
+Because `re.fullmatch` requires the entire string to match one of the two 
+allowed hostnames, standard SSRF bypasses via userinfo injection (e.g., 
+`http://api.prod.internal@attacker.com`) will fail because the hostname parsed 
+by `urlparse` would include the userinfo or not match the regex. However, the 
+`urllib` library can be susceptible to discrepancies between the parser used 
+for validation and the actual network request performed by `urlopen`. 
+Currently, the logic is highly restrictive, making external exploitation 
+difficult. I am investigating if the `path_param` can be manipulated to 
+influence the path/query parameters of the whitelisted hosts to perform 
+internal actions (e.g., triggering administrative endpoints on the internal 
+APIs).
+----------------------------------------
+
+poc:
+  curl -X POST 
+'http://localhost:5000/BenchmarkTest00263/http://api.prod.internal/admin/delete
+_data'
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

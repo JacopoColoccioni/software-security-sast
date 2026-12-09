@@ -1,0 +1,94 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00147\case_00147.py
+----------------------------------------
+
+scratchpad:
+  Analyzing case_00147.py. The endpoint /BenchmarkTest00147 reads data from the
+'X-Custom-Header' HTTP header. This input 'data' is passed through 
+'markdown.markdown()' and then 'bleach.clean()'. Finally, the result is passed 
+into 'render_template_string' with the 'value|safe' filter. The use of 'safe' 
+explicitly instructs Jinja2 to treat the string as pre-rendered HTML. Since 
+'bleach.clean()' is used, it should strip dangerous tags, but the combination 
+of Markdown processing followed by cleaning and then forcing the 'safe' filter 
+is a dangerous pattern if 'bleach' is misconfigured or if specific markdown 
+interpretations lead to filter bypasses. The primary concern is XSS. I have the
+full flow from request header to template rendering.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Cross-Site Scripting (XSS). While 
+'bleach.clean()' is intended to sanitize the input, the developer uses the 
+'safe' filter in 'render_template_string'. This bypasses the automatic escaping
+of Jinja2. If 'bleach.clean()' does not properly sanitize the output of the 
+markdown parser for all possible browser-executable payloads, an attacker can 
+execute arbitrary JavaScript in the victim's browser. Markdown processors 
+sometimes introduce complex structures that may confuse the subsequent HTML 
+sanitizer.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'X-Custom-Header: <script>alert(1)</script>' 
+http://localhost:5000/BenchmarkTest00147
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00147 reads a user-provided HTTP header 
+'X-Custom-Header'. This value is passed through markdown conversion and then 
+passed to bleach.clean(). The result of bleach.clean() is then passed to 
+render_template_string as a variable marked with the 'safe' filter inside a div
+tag. Using the 'safe' filter in Flask/Jinja2 instructs the template engine not 
+to escape HTML characters. Although 'bleach' is used to sanitize, the use of 
+render_template_string(..., value=str(processed)) and the 'safe' filter creates
+a high risk of Server-Side Template Injection (SSTI) if the input somehow 
+bypasses or interacts with the template syntax, or simply renders malicious 
+HTML if the sanitizer is incomplete. However, the primary issue is that the 
+application uses 'safe' on data that has been processed by external libraries. 
+If an attacker can pass template syntax through the sanitizer, they can achieve
+RCE via SSTI. Since render_template_string is used directly with a variable 
+marked 'safe', an attacker can inject Jinja2 expressions like {{7*7}} to test 
+for SSTI.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Template Injection (SSTI) and 
+potential Cross-Site Scripting (XSS). The use of render_template_string with 
+the 'safe' filter on a variable that contains user-influenced content is 
+dangerous. While 'bleach' is intended to sanitize HTML, it does not prevent 
+Jinja2 template syntax. Because the input is processed by 'markdown' and 
+'bleach' before being passed as a 'safe' variable into a template string, an 
+attacker can supply Jinja2 expressions (e.g., {{ ... }}) that will be evaluated
+by the template engine, leading to RCE. Even if the 'safe' filter is intended 
+to handle HTML, it effectively disables auto-escaping, leaving the application 
+vulnerable to XSS if the sanitizer is bypassed.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00147 HTTP/1.1
+  X-Custom-Header: 
+{{self.__init__.__globals__.__builtins__.__import__('os').popen('id').read()}}
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+

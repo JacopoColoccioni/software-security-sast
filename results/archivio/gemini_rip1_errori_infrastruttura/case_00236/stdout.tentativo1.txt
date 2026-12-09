@@ -1,0 +1,45 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases\case_00236\case_00236.py
+----------------------------------------
+
+scratchpad:
+  The application contains a POST endpoint '/BenchmarkTest00236' which extracts
+a variable named 'input' from a JSON payload. This input is then parsed via 
+'json.loads()'. The resulting 'value' is used directly in a call to 
+'os.unlink('/var/app/data/' + str(data))'. Since there is no validation or 
+sanitization on the 'data' variable (such as checking for path traversal 
+characters like '../'), an attacker can perform a path traversal attack to 
+delete arbitrary files on the system that the web server process has 
+permissions to remove. This is a clear case of Arbitrary File Deletion (often 
+classified under File System Operations vulnerabilities, similar in impact to 
+AFO/LFI).
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00236' takes user-controlled input and uses it to
+construct a filesystem path for the 'os.unlink' function. There are no path 
+traversal filters or directory white-listing mechanisms. An attacker can 
+provide a payload like '../../etc/passwd' (if permissions allow) or other 
+sensitive files to delete them, leading to a Denial of Service or potential 
+system compromise. The use of 'json.loads(graphql_var)' suggests the input is 
+nested within a JSON structure, which is fully accessible to the attacker.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00236 -H 'Content-Type: 
+application/json' -d '{"variables": {"input": "{\"value\": 
+\"../../tmp/test_file\"}"}}'
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
