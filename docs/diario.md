@@ -110,3 +110,41 @@ Per differenza, su pathtraver e ssrf Gemini ottiene TP 20, FP 13, FN 0, TN 7 (TP
 FPR 65%, Score +35), mentre Semgrep ottiene 0 (cieco). Togliendo le due categorie la
 differenza tra i due strumenti passa da 53,3 a 62,5 punti: la scelta del campione non
 gonfia il vantaggio di Gemini. Limite: Gemini è stato eseguito una sola volta.
+
+## Semgrep su un secondo framework (FastAPI)
+
+Stesso procedimento della suite Flask, stesso commit del benchmark, cartella `fastapi`
+(360 casi). Un SARIF per cartella, come richiesto dallo scorer.
+
+| Insieme | TP/FP/FN/TN | TPR | FPR | Score |
+|---|---|---|---|---|
+| 360 casi | 50/36/130/144 | 27,8% | 20,0% | +7,8 |
+| 120 casi (6 categorie) | 36/32/24/28 | 60,0% | 53,3% | +6,7 |
+
+Per confronto, Flask: 28,9% / 18,9% / +10,0 sui 360 e 56,7% / 50,0% / +6,7 sul campione.
+
+Confronto per categoria: sqli, cmdi, codeinj, deserial, weakcipher, xxe e le 10 categorie
+con rilevazioni nulle danno gli stessi conteggi in entrambe le suite. Differenze: in
+`securecookie` Semgrep passa da 4 TP (TPR 40%) a 0 con FastAPI (probabilmente le regole sui
+cookie sono scritte per l'API di Flask; non verificato), e in `xss` da 7/6/3/4 a 9/8/1/2
+(stesso Score +10). Conclusione: sulle categorie del campione Semgrep si comporta come
+con Flask; una dipendenza dal framework esiste ma è fuori dal campione.
+Limite: due sole suite, singola esecuzione (Semgrep è deterministico).
+
+## Test di ripetibilità (Gemini, 120 casi, seconda esecuzione)
+
+Stesso modello, stessi casi, stesse regole di verdetto. La seconda corsa ha richiesto
+un'integrazione: 19 casi con errore 503 di Google e 1 timeout (00196) sono stati spostati in
+`results/archivio/gemini_rip1_errori_infrastruttura` e rieseguiti (errori del servizio, non
+del modello: scostamento dal metodo, da dichiarare). Gli errori `Validation failed` di
+Vulnhuntr sono stati lasciati come errori.
+
+| Esecuzione | TP/FP/FN/TN | TPR | FPR | Score |
+|---|---|---|---|---|
+| Prima | 59/23/1/37 | 98,3% | 38,3% | +60,0 |
+| Seconda | 59/24/1/36 | 98,3% | 40,0% | +58,3 |
+
+Verdetto identico in 107 casi su 120 (89,2%). Cambiati 13: 5 FP→TN, 6 TN→FP (concentrati in
+ssrf e pathtraver), 00200 TP→FN e 00341 FN→TP (errori di Vulnhuntr). Le oscillazioni
+si compensano: il punteggio varia di 1,7 punti, i verdetti dei singoli casi di circa l'11%.
+Limite: due sole esecuzioni.
