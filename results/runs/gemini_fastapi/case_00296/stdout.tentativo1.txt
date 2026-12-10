@@ -1,0 +1,94 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00296\case_00296.py
+----------------------------------------
+
+scratchpad:
+  The application has a FastAPI endpoint /BenchmarkTest00296 which retrieves a 
+'session_token' cookie from the request. This cookie value is used directly in 
+an os.unlink() operation after being concatenated with a hardcoded directory 
+path '/var/app/data/'. The user input (cookie_value) is passed into os.unlink()
+without any path validation, directory traversal protection (e.g., ../), or 
+filtering. This is a classic Arbitrary File Deletion (or Path Traversal leading
+to deletion) vulnerability. The 'kind' logic involving checking for a leading 
+'{' is trivial to bypass by simply setting the cookie to a relative path like 
+'../../etc/passwd'. The application lacks any validation on the input format 
+for the file deletion operation.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00296 is vulnerable to Arbitrary File Deletion 
+because it uses the unvalidated 'session_token' cookie directly as part of a 
+file path in the os.unlink() function. By sending a crafted request with a 
+'session_token' containing path traversal sequences (e.g., '../'), an attacker 
+can delete sensitive files on the server filesystem that the process has 
+permissions to remove. There are no security controls in place to sanitize or 
+validate the input path, making it a critical security vulnerability.
+----------------------------------------
+
+poc:
+  curl -X POST http://target-domain.com/BenchmarkTest00296 --cookie 
+'session_token=../../var/app/data/some_sensitive_file'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI-based web service that exposes a POST endpoint 
+'/BenchmarkTest00296'. The endpoint reads a cookie value 'session_token' from 
+the request. This value is assigned to the variable 'data' without any 
+sanitization or validation. The application then performs an 'os.unlink()' 
+operation on a path constructed by joining '/var/app/data/' with the 
+unsanitized 'data' variable. The 'os.unlink()' function is intended to delete 
+files from the filesystem. Since the input 'data' is derived directly from a 
+user-controlled cookie and appended to a base directory path, it is vulnerable 
+to Directory Traversal (also known as Path Traversal). An attacker can inject 
+'../' sequences into the 'session_token' cookie to traverse outside the 
+'/var/app/data/' directory and delete arbitrary files on the system that the 
+web application process has permissions to access. While the code performs a 
+check to determine if the input looks like JSON (starting with '{'), this is 
+easily bypassed by not including leading '{' characters in the cookie value, 
+which results in the 'else' branch (case '_') being executed, passing the raw 
+cookie string to 'os.unlink()'. This constitutes an Arbitrary File Deletion 
+vulnerability, a subset of file system manipulation which can have severe 
+impacts depending on the files removed.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00296' is vulnerable to Arbitrary File Deletion 
+due to insufficient input validation of the 'session_token' cookie. The 
+application blindly trusts the user-supplied cookie value and uses it as part 
+of a file path in the 'os.unlink()' function. By crafting a 'session_token' 
+containing path traversal sequences (e.g., '../../../../etc/passwd'), an 
+attacker can cause the server to delete sensitive files. This vulnerability is 
+remotely exploitable as the 'session_token' can be set by any client making a 
+request to the server.
+----------------------------------------
+
+poc:
+  To exploit this, send a POST request with the 'session_token' cookie set to a
+traversal path: POST /BenchmarkTest00296 HTTP/1.1
+  Host: target
+  Cookie: session_token=../../../../tmp/delete_me
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

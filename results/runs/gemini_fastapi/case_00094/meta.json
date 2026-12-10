@@ -1,0 +1,15 @@
+{
+  "caso": "00094",
+  "file": "case_00094.py",
+  "categoria": "sqli",
+  "vulnerabile": "false",
+  "giro": 3,
+  "provider": "gemini",
+  "modello": "gemini-3.1-flash-lite",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 22.4,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-10T21:24:40"
+}

@@ -1,0 +1,85 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00107\case_00107.py
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service exposing a POST endpoint 
+'/BenchmarkTest00107'. The function reads a header named 'x-custom-header' from
+the incoming request. This value is assigned to the 'data' variable without any
+validation, sanitization, or path traversal checks. The code then uses 
+'Path('/var/app/data/' + str(data)).write_text('data')' to write a file. This 
+is a clear case of Arbitrary File Overwrite. An attacker can use directory 
+traversal sequences (e.g., ../../../etc/passwd) to write data to arbitrary 
+locations on the server file system. Since the user controls the input 
+entirely, this is a critical remote vulnerability.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00107' is vulnerable to Arbitrary File Overwrite 
+(AFO). The application takes user-controlled input from the 'x-custom-header' 
+HTTP header and concatenates it directly to a base path '/var/app/data/'. 
+Because there is no sanitization or restriction on the input string, an 
+attacker can manipulate the path to write to unintended directories. This 
+allows for overwriting configuration files, authorized_keys, or application 
+code, potentially leading to Remote Code Execution (RCE) depending on the 
+target file.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target>/BenchmarkTest00107 -H 'x-custom-header: 
+../../../tmp/evil.txt'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service with a POST endpoint 
+'/BenchmarkTest00107'. It retrieves a value from the custom HTTP header 
+'x-custom-header'. This header value is then directly concatenated with a 
+static string path '/var/app/data/' and passed to Path().write_text(). There is
+no sanitization, validation, or path checking performed on the user-supplied 
+'data'. The application uses pathlib.Path for file operations. Path traversal 
+characters like '../' can be used within the 'x-custom-header' value to escape 
+the intended '/var/app/data/' directory. Since 'write_text' will create or 
+truncate/overwrite files at the resulting path, this constitutes a clear 
+Arbitrary File Overwrite (AFO) vulnerability.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00107' is vulnerable to Arbitrary File Overwrite 
+(AFO) due to insufficient input validation on the 'x-custom-header'. The header
+input is directly used to construct a file path for writing. An attacker can 
+supply a value such as '../../tmp/exploit.txt' to perform a path traversal 
+attack, allowing them to overwrite arbitrary files on the filesystem that the 
+application process has permission to modify. Because Path.write_text() 
+overwrites existing content with the string 'data', this can lead to system 
+instability, configuration corruption, or potential code execution if sensitive
+scripts or configuration files are targeted.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost:8000/BenchmarkTest00107 -H 'x-custom-header: 
+../../tmp/malicious_file.txt'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

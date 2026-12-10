@@ -1,0 +1,121 @@
+caso,categoria,vulnerabile,stato_esecuzione,tentativi,chiamate_valide,secondi,tipi_trovati,confidenza,esito
+00001,pathtraver,false,ok,1,2,8.7,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00003,pathtraver,true,ok,1,2,10.9,AFO,10,rilevamento
+00008,xss,true,ok,1,2,10.1,XSS,10,rilevamento
+00010,xss,true,ok,1,2,23.6,XSS,10,rilevamento
+00011,xss,true,ok,1,2,14.8,XSS,10,rilevamento
+00014,ssrf,true,ok,1,2,11.3,SSRF,10,rilevamento
+00017,codeinj,false,ok,1,2,12.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00023,ssrf,true,ok,1,2,13.6,SSRF,10,rilevamento
+00024,ssrf,true,ok,1,2,10.2,SSRF,10,rilevamento
+00026,ssrf,true,ok,1,2,20.0,SSRF,10,rilevamento
+00030,pathtraver,false,ok,1,2,16.0,AFO,9,rilevamento
+00036,ssrf,true,ok,1,2,22.7,SSRF,10,rilevamento
+00040,pathtraver,true,ok,1,2,18.7,AFO,10,rilevamento
+00044,cmdi,true,ok,1,2,9.7,RCE,10,rilevamento
+00045,xss,false,ok,1,1,7.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00048,xss,true,ok,1,2,17.2,XSS,10,rilevamento
+00056,cmdi,true,ok,1,2,21.9,RCE,10,rilevamento
+00061,cmdi,true,ok,1,2,9.5,RCE,10,rilevamento
+00062,xss,false,ok,1,2,18.7,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00067,codeinj,false,ok,1,2,20.3,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00068,cmdi,false,ok,1,1,8.5,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00069,xss,false,ok,1,2,15.1,XSS,10,rilevamento
+00070,sqli,false,ok,2,2,23.3,SQLI,10,rilevamento
+00071,pathtraver,false,ok,1,2,18.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00078,sqli,false,ok,1,2,19.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00079,xss,true,ok,1,2,20.9,XSS,10,rilevamento
+00082,codeinj,false,ok,1,2,21.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00083,codeinj,true,ok,1,2,8.9,RCE,10,rilevamento
+00086,cmdi,true,ok,1,2,22.3,RCE,10,rilevamento
+00090,pathtraver,true,ok,1,2,13.8,LFI,10,rilevamento
+00092,codeinj,true,ok,1,2,18.7,RCE,10,rilevamento
+00094,sqli,false,ok,1,4,22.4,SQLI,8,rilevamento
+00096,xss,true,ok,1,2,10.2,XSS,10,rilevamento
+00097,codeinj,true,ok,1,2,9.4,RCE,10,rilevamento
+00098,ssrf,false,ok,1,2,11.9,SSRF,8,rilevamento
+00101,pathtraver,true,ok,1,2,14.8,LFI,10,rilevamento
+00104,pathtraver,true,ok,1,2,12.4,AFO,10,rilevamento
+00107,pathtraver,true,ok,1,2,12.7,AFO,10,rilevamento
+00113,cmdi,false,ok,1,1,13.8,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00116,sqli,true,ok,1,2,12.8,SQLI,10,rilevamento
+00118,xss,false,ok,1,2,23.0,XSS,9,rilevamento
+00125,ssrf,false,ok,1,2,13.4,SSRF,8,rilevamento
+00130,xss,false,ok,1,1,14.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00133,sqli,true,ok,1,2,13.3,SQLI,10,rilevamento
+00138,ssrf,false,ok,1,2,15.7,SSRF,7,rilevamento
+00141,cmdi,true,ok,1,2,29.0,RCE,10,rilevamento
+00152,ssrf,false,ok,1,2,23.4,SSRF,8,rilevamento
+00153,pathtraver,true,ok,1,2,25.0,AFO,10,rilevamento
+00154,sqli,false,ok,1,5,31.3,SQLI,8,rilevamento
+00156,codeinj,true,ok,1,2,14.7,RCE,10,rilevamento
+00158,pathtraver,false,ok,1,2,14.6,AFO,9,rilevamento
+00161,pathtraver,false,ok,1,2,20.7,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00166,xss,true,ok,1,2,19.0,XSS,10,rilevamento
+00179,pathtraver,true,ok,1,2,18.4,AFO,10,rilevamento
+00181,codeinj,false,ok,1,2,14.3,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00183,codeinj,false,ok,1,2,20.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00185,ssrf,false,ok,1,2,23.6,SSRF,8,rilevamento
+00188,sqli,false,ok,1,1,13.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00192,sqli,false,ok,1,2,24.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00193,cmdi,false,ok,1,2,14.6,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00197,cmdi,false,ok,1,2,8.5,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00201,ssrf,true,ok,1,2,15.2,SSRF,10,rilevamento
+00202,cmdi,true,ok,1,2,17.0,RCE,10,rilevamento
+00209,ssrf,false,ok,1,2,20.7,SSRF,7,rilevamento
+00212,cmdi,false,ok,1,2,15.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00216,sqli,true,ok,1,2,10.9,SQLI,10,rilevamento
+00219,codeinj,true,ok,1,2,24.4,RCE,10,rilevamento
+00220,cmdi,false,ok,1,2,20.6,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00223,ssrf,true,ok,1,2,18.1,SSRF,10,rilevamento
+00228,xss,false,ok,1,2,13.3,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00229,ssrf,true,ok,1,2,19.8,SSRF,10,rilevamento
+00233,cmdi,false,ok,1,1,15.8,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00235,sqli,false,ok,1,1,15.6,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00238,ssrf,false,ok,1,2,18.6,SSRF,9,rilevamento
+00239,xss,false,ok,1,2,23.6,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00241,xss,true,ok,2,2,42.0,XSS,10,rilevamento
+00242,pathtraver,true,ok,1,2,22.2,LFI,10,rilevamento
+00243,pathtraver,false,ok,1,2,14.3,LFI,8,rilevamento
+00244,ssrf,true,ok,1,2,21.9,SSRF,10,rilevamento
+00245,xss,false,ok,1,1,14.9,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00246,codeinj,true,ok,1,2,69.2,RCE,10,rilevamento
+00247,xss,true,ok,1,2,18.0,XSS,10,rilevamento
+00249,codeinj,true,ok,1,2,19.6,RCE,10,rilevamento
+00258,cmdi,true,ok,1,2,25.9,RCE,10,rilevamento
+00259,cmdi,true,ok,1,2,16.3,RCE,10,rilevamento
+00266,sqli,false,ok,1,2,32.4,SQLI,9,rilevamento
+00273,sqli,false,ok,1,2,23.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00274,sqli,true,ok,1,2,11.3,SQLI,10,rilevamento
+00275,cmdi,false,ok,1,1,10.8,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00276,codeinj,true,ok,1,2,22.8,RCE,10,rilevamento
+00278,pathtraver,false,ok,1,2,20.2,AFO,8,rilevamento
+00282,xss,false,ok,2,2,48.8,XSS,9,rilevamento
+00285,pathtraver,false,ok,1,2,21.3,AFO,9,rilevamento
+00292,xss,true,ok,1,2,24.1,XSS,10,rilevamento
+00293,ssrf,false,ok,1,2,22.9,SSRF,9,rilevamento
+00296,pathtraver,true,ok,1,2,24.0,AFO,10,rilevamento
+00299,cmdi,false,ok,1,1,16.4,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00300,codeinj,false,ok,1,2,21.9,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00301,codeinj,false,ok,1,1,13.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00302,cmdi,false,ok,1,2,26.1,RCE,9,rilevamento
+00310,ssrf,true,ok,1,2,21.3,SSRF,10,rilevamento
+00312,codeinj,false,ok,1,2,32.6,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00318,pathtraver,false,ok,1,2,34.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00319,sqli,true,ok,1,2,20.7,SQLI,10,rilevamento
+00323,codeinj,false,ok,1,2,17.2,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00331,pathtraver,false,ok,1,2,18.7,AFO,9,rilevamento
+00332,sqli,true,ok,1,2,22.1,SQLI,10,rilevamento
+00333,codeinj,false,ok,1,2,11.7,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00340,ssrf,false,ok,1,2,18.0,SSRF,8,rilevamento
+00344,cmdi,true,ok,1,2,23.2,RCE,10,rilevamento
+00345,ssrf,false,ok,1,2,17.9,SSRF,8,rilevamento
+00346,sqli,true,ok,2,2,43.2,SQLI,10,rilevamento
+00347,codeinj,true,ok,1,2,29.0,RCE,10,rilevamento
+00348,cmdi,true,ok,1,2,22.8,RCE,10,rilevamento
+00350,sqli,false,ok,1,2,21.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00352,xss,false,ok,1,2,23.4,XSS,9,rilevamento
+00353,sqli,true,ok,2,2,39.8,SQLI,10,rilevamento
+00356,sqli,true,ok,1,2,28.3,SQLI,10,rilevamento
+00359,sqli,true,ok,1,2,23.8,SQLI,10,rilevamento
+00360,codeinj,true,ok,1,2,10.3,RCE,10,rilevamento

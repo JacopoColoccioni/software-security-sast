@@ -1,0 +1,88 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00282\case_00282.py
+----------------------------------------
+
+scratchpad:
+  Analyzing the code: The application is a FastAPI endpoint at 
+'/BenchmarkTest00282/{id}'. The 'id' parameter is taken from the URL path. It 
+undergoes a null-byte truncation attempt, then is processed by 
+'markdown.markdown' and 'bleach.clean'. Finally, it is passed into a Jinja2 
+template string '<div>{{ value|safe }}</div>'. Although 'bleach.clean' is used,
+the Jinja2 template explicitly renders the input with the '|safe' filter, which
+instructs Jinja2 to treat the string as pre-escaped HTML. This potentially 
+bypasses the security provided by bleach if the rendering context allows it or 
+if bleach cleaning is insufficient for the specific rendering context.
+----------------------------------------
+
+analysis:
+  The vulnerability is a Reflected Cross-Site Scripting (XSS) vulnerability. 
+The application takes user-supplied input from the 'id' path parameter, 
+processes it through markdown and bleach, and then embeds the result into a 
+Jinja2 template using the 'safe' filter. The 'safe' filter tells Jinja2 to mark
+the string as safe for HTML rendering without further escaping. While 
+'bleach.clean' attempts to sanitize the markdown output, the combination of 
+template injection-like behavior via the 'safe' filter and the subsequent HTML 
+rendering creates a high risk of XSS if the sanitizer can be bypassed or if the
+'safe' flag alters the expected behavior of the final HTML rendering.
+----------------------------------------
+
+poc:
+  curl -X POST 
+'http://localhost/BenchmarkTest00282/%3Cscript%3Ealert(1)%3C/script%3E'
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application accepts a user-provided string via the 'id' path parameter. 
+This string is processed by markdown.markdown() and then sanitized by 
+bleach.clean(). Following sanitization, the result is passed into a Jinja2 
+template environment. The template is defined as '<div>{{ value|safe }}</div>'.
+By using the 'safe' filter in Jinja2, the developer explicitly instructs the 
+engine not to escape the content provided to it. Since 'bleach.clean' removes 
+many dangerous tags, but 'markdown' can potentially introduce complex 
+structures, and the 'safe' filter bypasses Jinja2's autoescaping, there is a 
+risk of XSS if 'bleach' can be bypassed or if the sanitized output still 
+contains malicious attributes or contexts that the browser interprets as 
+script-heavy. The use of 'safe' on unsanitized or post-sanitization data is a 
+classic vulnerability anti-pattern.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Cross-Site Scripting (XSS). Although 
+'bleach.clean()' is used, the subsequent rendering uses the Jinja2 'safe' 
+filter. By design, the 'safe' filter disables Jinja2's autoescaping mechanism, 
+rendering the string provided to it exactly as-is. If the 'bleach' filter is 
+either insufficient or if the markdown processing introduces characters that 
+the browser interprets unexpectedly when placed inside a '<div>' context, 
+script injection becomes possible. Even with basic sanitization, attackers 
+often use techniques like 'bleach' bypasses (e.g., specific attribute 
+manipulation or non-standard HTML parsing) to inject malicious payloads that 
+the template engine then marks as 'safe' and writes directly into the DOM.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00282/<img src=x onerror=alert(1)>
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - XSS
+----------------------------------------
+
+context_code:
+----------------------------------------
+

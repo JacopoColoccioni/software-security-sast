@@ -1,0 +1,75 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00044\case_00044.py
+----------------------------------------
+
+scratchpad:
+  The application defines a POST endpoint '/BenchmarkTest00044' which retrieves
+the 'referer' header from the incoming request. This value is assigned to the 
+variable 'data'. The 'data' variable is then concatenated directly into a shell
+command executed via 'subprocess.run' with 'shell=True'. This is a classic 
+Command Injection vulnerability because the user-controlled 'referer' header is
+not sanitized before being passed to the shell. The attacker can inject 
+arbitrary shell commands using delimiters like ';', '&&', or '||'.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00044' is vulnerable to Remote Code Execution 
+(RCE). The application takes the 'referer' HTTP header and concatenates it 
+directly into a string executed by 'subprocess.run(..., shell=True)'. Because 
+'shell=True' is used, the shell interprets shell metacharacters provided in the
+'referer' header. There are no security controls or sanitization methods 
+implemented in this code path to prevent command injection.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'Referer: ; whoami > /tmp/pwned' 
+http://localhost:8000/BenchmarkTest00044
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application contains a FastAPI endpoint /BenchmarkTest00044 which 
+extracts the 'referer' header from the incoming request. This value is assigned
+to the 'data' variable. Subsequently, the application uses 
+'subprocess.run('echo ' + str(data), shell=True)' to execute a shell command. 
+The 'shell=True' parameter combined with unvalidated user input ('referer' 
+header) creates a direct command injection vulnerability. An attacker can 
+supply shell metacharacters like ';' or '&&' within the 'Referer' header to 
+execute arbitrary commands on the host server.
+----------------------------------------
+
+analysis:
+  The vulnerability is a clear Command Injection (RCE) via the 'Referer' 
+header. Since 'subprocess.run' is called with 'shell=True' and the input is 
+concatenated directly into the shell string, any character that has special 
+meaning to the shell can be used to terminate the 'echo' command and start a 
+new malicious command. No sanitization or input validation is performed on the 
+'referer' header before passing it to the sub-process.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'Referer: ; id' http://localhost:8000/BenchmarkTest00044
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+----------------------------------------
+
+context_code:
+----------------------------------------
+

@@ -1,0 +1,81 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00201\case_00201.py
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI-based web service. I am analyzing the endpoint 
+'/BenchmarkTest00201'. The code accepts a POST request, retrieves a 
+'multipart_field' from the form data, performs a basic partition on null bytes,
+and then passes the result directly to 'requests.get()'. This is a classic 
+Server-Side Request Forgery (SSRF) vulnerability. The input isn't validated, 
+and although there is a null-byte partition, it does not prevent a malicious 
+actor from providing a full URL (e.g., 'http://internal-service/'). The 
+'requests.get' function will perform an outbound HTTP GET request to the 
+user-supplied URL. There are no other visible security controls, such as URL 
+filtering or allowlisting, in place.
+----------------------------------------
+
+analysis:
+  The '/BenchmarkTest00201' endpoint is vulnerable to SSRF. An attacker can 
+provide an arbitrary URL via the 'multipart_field' parameter in a POST request.
+The application will then perform a GET request to that URL. Because the code 
+calls 'requests.get' with unsanitized user input, an attacker can probe 
+internal network resources that are not publicly reachable, potentially leading
+to unauthorized data access or service disruption.
+----------------------------------------
+
+poc:
+  curl -X POST -F 'multipart_field=http://169.254.169.254/latest/meta-data/' 
+http://localhost:8000/BenchmarkTest00201
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application at BenchmarkTest00201 accepts a POST request with multipart 
+form data. It extracts the 'multipart_field', performs a null-byte truncation, 
+and directly passes the resulting string to requests.get(). No URL validation 
+or allowlisting is implemented. This allows an attacker to perform SSRF by 
+controlling the URL passed to requests.get(). The null-byte truncation is 
+ineffective as a security control and actually provides a way to bypass certain
+string-based validation filters if they were present. The vulnerability is 
+highly exploitable as it allows targeting internal services, cloud metadata 
+endpoints, and non-HTTP protocols supported by the requests library or 
+underlying urllib3.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF) because 
+it fails to validate or sanitize user-controlled input before using it in a 
+network-fetching function (requests.get()). An attacker can supply arbitrary 
+URLs, including those for internal resources like 'http://169.254.169.254/' 
+(Cloud Metadata) or 'file:///' protocols, leading to information disclosure or 
+internal service interaction.
+----------------------------------------
+
+poc:
+  curl -X POST -F 'multipart_field=http://169.254.169.254/latest/meta-data/' 
+http://target-domain.com/BenchmarkTest00201
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

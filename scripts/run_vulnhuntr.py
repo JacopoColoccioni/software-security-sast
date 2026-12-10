@@ -154,11 +154,11 @@ def main():
                     testo = out + err
                     if codice != 0 and any(s in testo for s in SEGNALI_RATE_LIMIT) and codice != "timeout":
                         rate_limit_volte += 1
-                        if rate_limit_volte > 4:
+                        if rate_limit_volte > 15:
                             print("Il limite di richieste non si e' sbloccato dopo 4 attese: mi fermo. "
                                   "Rilancia lo stesso comando piu' tardi (domani, se e' la quota giornaliera).")
                             return
-                        print(f"   rate limit: attendo {a.attesa_rate_limit} s (volta {rate_limit_volte}/4)", flush=True)
+                        print(f"   rate limit: attendo {a.attesa_rate_limit} s (volta {rate_limit_volte}/15)", flush=True)                        
                         attesa_rl += a.attesa_rate_limit
                         time.sleep(a.attesa_rate_limit)
                         continue

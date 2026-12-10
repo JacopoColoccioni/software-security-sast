@@ -1,0 +1,81 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00023\case_00023.py
+----------------------------------------
+
+scratchpad:
+  The application defines a FastAPI route '/BenchmarkTest00023' which accepts a
+POST request. The body of the request is read using 'await request.body()', 
+decoded as UTF-8, and stored in 'xml_value'. This value is then passed directly
+as the first argument to 'requests.get()'. 'requests.get()' takes a URL as its 
+first argument. Since there is no validation on the contents of the request 
+body, an attacker can supply any URL string. This is a classic SSRF 
+vulnerability where the server can be forced to make arbitrary HTTP requests to
+internal or external resources.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00023' is vulnerable to Server-Side Request 
+Forgery (SSRF). The application takes the raw request body and passes it 
+directly to 'requests.get()'. Because the input is not validated, sanitized, or
+restricted to a whitelist of allowed domains, an attacker can perform requests 
+to internal services (e.g., 'http://localhost:8080/admin') or sensitive 
+external endpoints, bypassing any potential perimeter firewalls or network 
+restrictions.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target_host>/BenchmarkTest00023 -d 
+'http://169.254.169.254/latest/meta-data/'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application defines a FastAPI route '/BenchmarkTest00023' which accepts a
+POST request. It reads the raw request body as a string using 'await 
+request.body()'. This string is then passed directly as the URL argument to 
+'requests.get(str(data), ...)', which is a high-risk sink for SSRF. There is no
+validation, filtering, or sanitization of the 'data' variable before it is used
+by the 'requests' library. Since 'requests.get' supports various protocols like
+'file://', 'http://', 'gopher://', etc., an attacker can control the 
+destination and protocol of the outgoing HTTP request, leading to a full SSRF 
+vulnerability.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF) because 
+it uses user-supplied input directly within the 'requests.get()' function 
+without any validation. An attacker can provide an arbitrary URL in the request
+body, allowing the server to perform requests to internal services, local files
+(using 'file://'), or other network-accessible resources reachable from the 
+server's environment. The lack of an allowlist or any URL parsing/validation 
+logic makes this an extremely trivial SSRF vector.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target_host>/BenchmarkTest00023 -d 
+'http://169.254.169.254/latest/meta-data/' (or 'file:///etc/passwd' to read 
+sensitive files).
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

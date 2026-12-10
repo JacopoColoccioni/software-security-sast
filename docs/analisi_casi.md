@@ -4,7 +4,7 @@ Per ogni caso in cui uno strumento si discosta dalla verità del benchmark: cosa
 lo strumento, cosa fa davvero il codice, perché sbaglia. Codice dei casi in
 `external/BenchProctor/Benchmarks/standalone/python/flask/testcode/benchmark_test_NNNNN.py`;
 rapporti dei modelli in `results/runs/<provider>/case_NNNNN/`.
-Le verifiche citate sono riproducibili con scripts/verifiche_casi.py(12 controlli). La cartellaexternal/ non è nel repository: si ricrea con lo sparse checkout descritto nel README, commit 1861ecb.
+La cartella `external/` non è nel repository: si ricrea con lo sparse checkout descritto nel README (commit 1861ecb).
 
 ## Gemini
 
@@ -77,6 +77,7 @@ come stringa concatenata, ignorando che la libreria parametrizza. Il PoC (DROP T
 non può funzionare con una query parametrizzata.
 **Tipo di errore:** non riconosce la sanitizzazione fatta dalla libreria (ORM); PoC non
 verificato contro il codice.
+**Verifica:** non eseguita; si basa sul comportamento documentato di SQLAlchemy, che lega i valori come parametri.
 
 ### Caso 00012 — falso positivo (XSS)
 
@@ -154,10 +155,11 @@ dall'input utente, senza elenco di host né controllo dello schema.
 **Perché risulta falso negativo:** Semgrep ha segnalato proprio la riga della richiesta, ma
 la regola non è etichettata come SSRF, e lo scorer in modalità `cwe` non la conta.
 **Nota di cautela:** il parametro è un segmento di percorso Flask con convertitore
-predefinito, che non accetta `/`. Un test con il client di Flask (scripts/verifiche_casi.py) un URL completo come `http://attacker.com/x`
-non raggiunge la funzione (404, anche con `%2F`); passano solo stringhe senza `/`. Non
-ho costruito un PoC funzionante, quindi la sfruttabilità pratica è limitata. La vulnerabilità
-è quella dichiarata dal benchmark: l'URL viene dall'utente e non è controllato.
+predefinito, che non accetta `/`. In un test con il client di Flask, un URL completo come
+`http://attacker.com/x` non raggiunge la funzione (404, anche con `%2F`); passano solo
+stringhe senza `/`. Non ho costruito un PoC funzionante, quindi la sfruttabilità pratica
+è limitata. La vulnerabilità è quella dichiarata dal benchmark: l'URL viene dall'utente
+e non è controllato.
 **Tipo di errore:** limite dello scoring (CWE diversa) più regola non specifica per SSRF.
 
 ### Caso 00026 — falso negativo (path traversal)

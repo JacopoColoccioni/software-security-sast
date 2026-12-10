@@ -1,0 +1,86 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00229\case_00229.py
+----------------------------------------
+
+scratchpad:
+  The application contains a FastAPI endpoint /BenchmarkTest00229 which 
+processes data from a 'session_token' cookie. The code extracts this cookie 
+value, splits it by commas, and joins it back together into a string 'data'. 
+This string 'data' is then passed directly to 
+'urllib.parse.urlparse().hostname' which determines the destination for 
+'socket.create_connection'. Since 'session_token' is entirely user-controlled 
+via HTTP headers, this constitutes a clear Server-Side Request Forgery (SSRF) 
+vulnerability. An attacker can supply a malicious URL in the cookie to force 
+the server to attempt a TCP connection to an arbitrary host and port.
+----------------------------------------
+
+analysis:
+  The vulnerability exists because the application trustingly parses 
+user-supplied cookie data to define a destination for a network socket 
+connection. The 'urllib.parse.urlparse' function interprets the input, and the 
+resulting 'hostname' attribute is used as the target in 
+'socket.create_connection'. This allows an attacker to probe internal services,
+bypass firewall restrictions, or perform port scanning from the server's 
+perspective.
+----------------------------------------
+
+poc:
+  To exploit this, send a POST request to '/BenchmarkTest00229' with the 
+'Cookie' header set to 'session_token=http://internal-service:8080'. The 
+application will attempt to establish a TCP connection to 'internal-service' on
+port 8080. If the attacker provides an IP address directly, it will also be 
+resolved as the hostname.
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application listens for a POST request on '/BenchmarkTest00229'. It 
+extracts a 'session_token' cookie. The value of this cookie is processed by 
+splitting it by comma and then joining it back together, effectively performing
+no sanitization. This string is then passed into 
+'urllib.parse.urlparse().hostname', which parses the user-controlled input as a
+URL. The resulting hostname is passed directly into 'socket.create_connection',
+which opens a network connection. Since the 'session_token' cookie is fully 
+user-controllable and there is no validation on the resulting hostname, this is
+a clear SSRF vulnerability. An attacker can provide an arbitrary hostname or IP
+address to scan the internal network or access metadata services.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Server-Side Request Forgery (SSRF) because 
+it directly uses user-supplied cookie data to determine the destination of an 
+internal socket connection without any validation or whitelisting. By crafting 
+a 'session_token' cookie containing an IP address (e.g., 169.254.169.254 for 
+cloud metadata or 127.0.0.1 for internal services), an attacker can perform 
+port scanning or interact with internal network resources that are otherwise 
+unreachable from the outside.
+----------------------------------------
+
+poc:
+  Set the 'session_token' cookie to a malicious host, for example: 'Cookie: 
+session_token=127.0.0.1'. When the server processes this, it attempts to open a
+TCP connection to port 80 on the local loopback interface.
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

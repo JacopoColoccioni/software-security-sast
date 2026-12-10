@@ -1,0 +1,79 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00116\case_00116.py
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service exposing a POST endpoint 
+'/BenchmarkTest00116'. Inside the endpoint, the code retrieves the 
+'authorization' header from the incoming request. This value is then directly 
+concatenated into a raw SQL query string using 'text("SELECT * FROM users WHERE
+name = '" + str(data) + "'")'. This is a textbook SQL injection vulnerability. 
+No sanitization or parameterization is performed on the user-supplied 
+'auth_header'.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SQL Injection (SQLI) in the 
+'BenchmarkTest00116' function. The 'auth_header' variable, derived from the 
+'Authorization' HTTP header, is passed into the 'text()' function from 
+SQLAlchemy without sanitization. An attacker can inject arbitrary SQL commands 
+by providing a specially crafted 'Authorization' header value, allowing them to
+bypass authentication, exfiltrate data from the 'users' table, or perform other
+unauthorized database operations, depending on the database driver's 
+capabilities.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost:8000/BenchmarkTest00116 -H "Authorization: ' OR
+1=1 --"
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SQLI
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application contains a FastAPI POST route at '/BenchmarkTest00116'. This 
+endpoint extracts the 'authorization' header directly from the request object. 
+This value is then passed into a string format operation and subsequently 
+concatenated into a raw SQL query string: 'SELECT * FROM users WHERE name = '' 
++ str(data) + '''. The query is then executed using SQLAlchemy's 'text()' 
+function via 'from_statement()'. Since the input is not parameterized and 
+concatenation is used to build the query, it is susceptible to classic SQL 
+Injection.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SQL Injection in the BenchmarkTest00116 
+function. The application directly takes the 'authorization' HTTP header and 
+concatenates it into a raw SQL query string executed against the database. 
+Because the application does not use parameterized queries or any form of input
+sanitization, an attacker can manipulate the query structure by including SQL 
+syntax characters in the 'authorization' header. This allows for unauthorized 
+data access or database modification.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost/BenchmarkTest00116 -H 'Authorization: admin' OR
+1=1--'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SQLI
+----------------------------------------
+
+context_code:
+----------------------------------------
+

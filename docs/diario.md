@@ -63,9 +63,9 @@
 - Durate (secondi): 00067: 470; 00025: 640; 00020: 778; 00001: 1534; 00057: 620; 00083: 2865 (due tentativi); 00026: 505; 00059: 859; 00035: 827; 00012: 3455 (due tentativi); 00009: 2130; 00010: 600. Totale circa 4 ore e 15 minuti (circa 21 minuti a caso).
 - Correzione della stima: la stima di 6-8 minuti a file veniva da 3 casi semplici. Con 21 minuti a caso, 120 casi richiederebbero circa 40 ore: conferma la scelta di eseguire Qwen solo su giri bilanciati.
 
-## 2026-12-07 – Correzione dell'ambiente di Vulnhuntr e rilancio di 00031
+## 2026-12-09 – Correzione dell'ambiente di Vulnhuntr e rilancio di 00031
 - Modifica a `scripts/run_vulnhuntr.py`: Vulnhuntr viene lanciato con il proprio ambiente (VIRTUAL_ENV e PATH del venv Python 3.10), non con quello attivo nel terminale; stdout e stderr salvati per ogni tentativo.
-- Caso 00031 rilanciato dopo la modifica (cartella originale con l'errore in `results/archivio/`). Esito: ____ (ok / errore: ____).
+- Caso 00031 rilanciato dopo la modifica (cartella originale con l'errore in `results/archivio/`). Esito: ok (54 s).
 - Punteggi di Gemini sui 120 casi dopo il rilancio: TPR 98.3%, FPR 38.3%, Score 60.0%.
 
 ## 2026-12-07 – Confronto sui 12 casi del giro 1 (stessi casi per tutti)
@@ -148,3 +148,22 @@ Verdetto identico in 107 casi su 120 (89,2%). Cambiati 13: 5 FP→TN, 6 TN→FP 
 ssrf e pathtraver), 00200 TP→FN e 00341 FN→TP (errori di Vulnhuntr). Le oscillazioni
 si compensano: il punteggio varia di 1,7 punti, i verdetti dei singoli casi di circa l'11%.
 Limite: due sole esecuzioni.
+
+## 2026-12-10 – Gemini su FastAPI
+
+Stesso metodo del campione Flask (6 categorie, 120 casi, gemini-3.1-flash-lite, confidenza ≥ 7).
+Dalla tarda mattinata al pomeriggio il servizio ha risposto con 503 "high demand" a quasi tutte
+le richieste di Vulnhuntr (una prova diretta con una richiesta minima dava 200; Gemini 3.5 Flash
+Lite rispondeva): in circa quattro ore è stato completato un solo caso. Verso le 21 il servizio
+è tornato regolare e la corsa è stata rifatta da zero (cartella `gemini_fastapi` cancellata e
+ricreata; il caso completato in precedenza è stato rieseguito).
+
+| Strumento | TP | FP | FN | TN | TPR | FPR | Score |
+|---|---|---|---|---|---|---|---|
+| Gemini FastAPI | 60 | 25 | 0 | 35 | 100,0% | 41,7% | +58,3 |
+| Semgrep FastAPI | 36 | 32 | 24 | 28 | 60,0% | 53,3% | +6,7 |
+
+Cinque casi hanno richiesto il secondo tentativo (00070, 00241, 00282, 00346, 00353); nessuno
+è rimasto in errore. Lo Score di Gemini (+58,3) cade nell'intervallo delle due corse su Flask
+(+58,3 e +60,0). Su ssrf Gemini segnala tutti e 10 i casi sicuri (Score 0 in quella categoria),
+contro 6-7 su 10 in Flask: con una sola corsa non si distingue un effetto del framework dal rumore.

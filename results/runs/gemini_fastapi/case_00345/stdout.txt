@@ -1,0 +1,103 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00345\case_00345.py
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service with a POST endpoint 
+'/BenchmarkTest00345' that accepts an raw request body as a string. It 
+processes this body by splitting at the null byte and parsing it as a URL using
+'urlparse'. Security controls include a regex check to disallow control 
+characters/backslashes and a strict hostname allowlist ('api.prod.internal' or 
+'cdn.pycdn.io'). The sink is 'urllib.request.urlopen' using the provided input.
+The primary risk is SSRF, as the allowlist check relies on 'parsed.hostname', 
+which might be susceptible to bypasses depending on how Python's 'urlparse' 
+handles crafted inputs vs how 'urllib.request' subsequently parses the same URL
+string. For example, if a user provides a URL that 'urlparse' identifies as 
+having a safe host but 'urllib' interprets differently due to encoding or URL 
+structure anomalies (e.g., using '@' or path traversal patterns), the SSRF 
+protection could be bypassed.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00345' is highly vulnerable to SSRF. The 
+application performs input validation using 'urlparse' and an allowlist of 
+hostnames, but it passes the original 'data' string (which is not reconstructed
+from parsed components) directly to 'urllib.request.urlopen'. This discrepancy 
+allows for potential bypasses where the 'urlparse' logic differs from the 
+'urllib' request logic, such as using 'user:password@host' fragments that are 
+misinterpreted by the validator but honored by the underlying library, or 
+exploiting nuances in how 'urllib' handles scheme-less or malformed URLs that 
+'urlparse' permits. While the null-byte check mitigates basic injection, the 
+reliance on the raw string for 'urlopen' is the critical failure point.
+----------------------------------------
+
+poc:
+  POST /BenchmarkTest00345
+  Content-Type: text/plain
+  
+  http://api.prod.internal@attacker.com/path
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application accepts raw POST body input in `BenchmarkTest00345`. It 
+performs URL parsing using `urlparse` and implements a blocklist/allowlist 
+strategy. 1) Input is truncated at null byte. 2) Scheme must be http/https. 3) 
+Blocklist includes characters [\x00-\x20\] and backslashes. 4) Hostname must 
+match exactly 'api.prod.internal' or 'cdn.pycdn.io'. 5) 
+`urllib.request.urlopen` is used for the fetch. The vulnerability lies in DNS 
+rebinding or potential inconsistencies between `urlparse` and the underlying 
+`urllib` opener. Specifically, if the URL string allows for ambiguous encoding 
+or if the hostname check fails to account for subdomains/paths correctly 
+(though `fullmatch` is strict). The use of 
+`urllib.request.Request(str(target_url))` combined with the lack of IP-level 
+validation means that if a domain is resolved to an internal IP (SSRF), the 
+check is bypassed. Since the check uses `parsed.hostname` from `urlparse` 
+(which follows the spec) but `urllib` might interpret the input string 
+differently based on formatting, this is a classic SSRF surface.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SSRF. While it attempts to restrict the 
+target hostname to 'api.prod.internal' or 'cdn.pycdn.io', it fails to validate 
+the resolved IP address of these hosts. A remote attacker can perform DNS 
+Rebinding: first pointing the domain to a benign server, then flipping the DNS 
+response to point to a sensitive internal resource (e.g., 169.254.169.254 or 
+local internal services). Additionally, since `urllib` is used without an 
+explicit IP-level whitelist, any host that resolves to an internal IP address 
+can be targeted. The `fullmatch` check on `parsed.hostname` ensures the 
+*provided* string matches the allowed domains, but it does not protect against 
+SSRF once the connection is initiated to the resolved IP.
+----------------------------------------
+
+poc:
+  1. Set up a malicious DNS server that resolves 'api.prod.internal' to a 
+public IP initially. 2. Send a POST request to /BenchmarkTest00345 with the 
+body 'http://api.prod.internal/'. 3. Immediately update the DNS record for 
+'api.prod.internal' to point to an internal resource (e.g., 127.0.0.1 or an 
+internal metadata service). 4. The application will fetch the internal 
+resource, bypassing the hostname check.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

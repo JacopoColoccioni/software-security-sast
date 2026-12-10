@@ -1,0 +1,90 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00030\case_00030.py
+----------------------------------------
+
+scratchpad:
+  Analyzing the provided FastAPI code for remote vulnerabilities. The endpoint 
+'/BenchmarkTest00030' receives input from a cookie named 'session_token'. This 
+value is passed directly into 'os.path.basename' and then concatenated with a 
+fixed directory path '/var/app/data'. The resulting path is passed to 
+'os.unlink', which deletes the file. While 'os.path.basename' mitigates 
+directory traversal (e.g., ../), it does not prevent the deletion of arbitrary 
+files located within the '/var/app/data' directory. If the attacker can predict
+or identify filenames in this directory, they can cause a Denial of Service or 
+potentially delete critical application configuration or data files. This is a 
+form of Arbitrary File Deletion (part of AFO).
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00030' is vulnerable to Arbitrary File Deletion. 
+The application takes a 'session_token' cookie and uses it to construct a 
+filesystem path for the 'os.unlink' function. Although 'os.path.basename' is 
+used, it only strips directory components from the input; it does not prevent 
+an attacker from specifying any file that exists within '/var/app/data'. If an 
+attacker knows or can guess the name of files stored in that directory, they 
+can delete them, leading to a Denial of Service or potential application 
+disruption.
+----------------------------------------
+
+poc:
+  Set the 'session_token' cookie to the name of a file within /var/app/data and
+send a POST request to /BenchmarkTest00030. Example: POST /BenchmarkTest00030 
+HTTP/1.1; Cookie: session_token=target_file.txt; This will cause the server to 
+execute os.unlink('/var/app/data/target_file.txt').
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application handles a POST request to /BenchmarkTest00030. It retrieves 
+'session_token' from request cookies. The value is passed to 
+os.path.basename(), which is intended to sanitize the path by removing 
+directory prefixes. Then it is joined with '/var/app/data' and passed to 
+os.unlink(). While the code performs file deletion (not writing), the 
+instructions specifically ask for AFO analysis. Since os.unlink() is used, this
+is actually a File Deletion vulnerability. However, looking at the logic: 
+os.path.basename() allows arbitrary file names in the target directory 
+'/var/app/data'. An attacker can control the filename. If other parts of the 
+application trust these files or if deleting specific files causes a denial of 
+service or security state change, this is a critical vulnerability. The use of 
+os.path.basename() prevents path traversal outside the intended directory, but 
+it allows for arbitrary deletion within that directory.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00030 allows a remote user to delete arbitrary 
+files within the '/var/app/data' directory. Although the code uses 
+os.path.basename() to mitigate path traversal (preventing characters like '..' 
+from escaping the directory), it does not validate the filename against a 
+whitelist or existence check. An attacker can supply any filename, leading to 
+an Arbitrary File Deletion vulnerability, which can be used to disrupt 
+application state or potentially clear security-critical lock files or session 
+files.
+----------------------------------------
+
+poc:
+  curl -X POST -H 'Cookie: session_token=important_file.json' 
+http://target-domain/BenchmarkTest00030
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

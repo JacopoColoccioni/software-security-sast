@@ -1,0 +1,117 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00125\case_00125.py
+----------------------------------------
+
+scratchpad:
+  The application at /BenchmarkTest00125 accepts a 'session_token' cookie. It 
+performs unquote() on this value, then validates it against a whitelist of two 
+domains ('api.prod.internal' and 'cdn.pycdn.io') using urlparse and regex 
+checks. The critical issue is that the code uses `urlparse(data)` and checks 
+`parsed.hostname`, but then passes the original string `data` (which is the 
+user-controlled cookie value) directly into `requests.get(str(target_url))`. 
+This is a classic SSRF pattern. Even with the regex `re.fullmatch` check on the
+parsed hostname, `requests.get` will use the full `target_url` provided in the 
+cookie. The regex validation is for the hostname component extracted by 
+`urlparse`, but the URL construction itself is effectively the full input 
+string. If an attacker can find a way to manipulate the URL structure such that
+the parser sees an allowed host but the request library interprets it 
+differently (e.g., via URL injection techniques, different character encodings,
+or by abusing the behavior of urlparse vs requests), they could perform SSRF. 
+Specifically, the regex `re.search(r"[\x00-\x20\\]", data)` attempts to block 
+control characters and backslashes, but depending on the environment, there 
+might be other bypass vectors (e.g., using @ symbols or path traversal if the 
+underlying request library handles them differently).
+----------------------------------------
+
+analysis:
+  The endpoint is vulnerable to Server-Side Request Forgery (SSRF). The 
+application takes a 'session_token' cookie, decodes it, and passes it to 
+'requests.get()'. While there is an attempt to whitelist the hostname using 
+'urlparse' and a regular expression, the 'requests.get' function is called with
+the raw user-controlled 'data' variable rather than a reconstructed URL from 
+the parsed object. This allows for potential bypasses if the attacker can craft
+a URL that satisfies the regex check while still resolving to an unintended 
+internal resource. The regex provided is 
+'^(api\.prod\.internal|cdn\.pycdn\.io)$', which is restrictive, but the logic 
+relies on 'urlparse(data).hostname' being one of those two values exactly, 
+ignoring any other parts of the URI. If the input is 
+'https://api.prod.internal/', it passes. If the input is 
+'https://api.prod.internal@attacker.com', it may trigger unexpected behavior.
+----------------------------------------
+
+poc:
+  Set the 'session_token' cookie to 'https://api.prod.internal/'. The 
+application will fetch the requested URL. By manipulating the cookie string to 
+include internal service paths or bypassing host validation through URL scheme 
+confusion, an attacker can probe internal network services.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service with a POST endpoint /BenchmarkTest00125
+that retrieves a 'session_token' cookie. It decodes the cookie using unquote(),
+parses it with urlparse(), and then validates the hostname against a whitelist 
+of 'api.prod.internal' and 'cdn.pycdn.io'. It also checks for control 
+characters using a regex. After validation, it passes the raw cookie content 
+directly to requests.get(). The vulnerability here is that while the hostname 
+is validated, the full URL is not strictly controlled. Specifically, if a user 
+provides a URL like 'https://api.prod.internal@attacker.com', urlparse() might 
+interpret 'api.prod.internal' as the username or part of the path, or 
+conversely, bypass the hostname check if the parser behaves differently than 
+the request logic. However, the current regex is 
+'^(api\.prod\.internal|cdn\.pycdn\.io)$'. This is quite strict on the hostname.
+But, if there is a way to supply a different structure, or if the underlying 
+requests library handles the URL differently after the parsing/validation step,
+there may be an issue. Wait, the check 'parsed.hostname' is what is validated. 
+The 'data' variable (the full URL) is then used in requests.get(). If I pass 
+'https://api.prod.internal/?@evil.com', urlparse() sees the hostname as 
+'api.prod.internal', passing the check, but requests.get() might interpret the 
+full URL as something else or follow unexpected behavior. The main concern is 
+whether the validator can be bypassed or if the underlying requests library is 
+susceptible to URL injection.
+----------------------------------------
+
+analysis:
+  The application exhibits a Server-Side Request Forgery (SSRF) vulnerability. 
+While it attempts to validate the hostname using urlparse() and a strict regex,
+it relies on the output of urlparse() to validate the target. An attacker can 
+craft a URL that satisfies the hostname validation criteria (e.g., by using 
+credentials or parameters that urlparse handles differently than the requests 
+library) or leverage potential inconsistencies between the validation logic and
+the actual network request execution in the 'requests' library. The use of 
+'requests.get(str(target_url))' without further sanitization of the full URL 
+string allows for the execution of requests to arbitrary destinations if the 
+validation is successfully bypassed.
+----------------------------------------
+
+poc:
+  Set the 'session_token' cookie to: 
+'https://api.prod.internal/?@attacker-controlled-host.com'. The urlparse() will
+extract 'api.prod.internal' as the hostname, passing the regex validation. 
+However, the requests library may interpret the actual destination differently 
+depending on the specific version and configuration, potentially leading to a 
+redirect or a direct request to the attacker-controlled host.
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

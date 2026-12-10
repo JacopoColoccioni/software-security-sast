@@ -1,0 +1,78 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00344\case_00344.py
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service with a single POST endpoint 
+'/BenchmarkTest00344'. The function 'BenchmarkTest00344' retrieves the 
+'referer' header from the request. This header is then concatenated directly 
+into a string that is passed to 'subprocess.Popen' with 'shell=True'. This is a
+clear Remote Code Execution (RCE) vulnerability. No sanitization or input 
+validation is performed on the 'referer' header. The command is constructed as 
+'echo ' + str(data). An attacker can inject arbitrary shell commands by 
+terminating the echo command with characters like ';', '&&', or '|'.
+----------------------------------------
+
+analysis:
+  The application is highly vulnerable to Remote Code Execution (RCE) via OS 
+Command Injection. The 'BenchmarkTest00344' endpoint blindly trusts the 
+'referer' HTTP header and injects it into a shell command string executed by 
+'subprocess.Popen(..., shell=True)'. Because 'shell=True' is used, the input is
+passed to the system shell (e.g., /bin/sh or cmd.exe), allowing an attacker to 
+execute arbitrary system commands by crafting a malicious 'referer' string.
+----------------------------------------
+
+poc:
+  curl -X POST http://<target>/BenchmarkTest00344 -H 'referer: ; ls -la #'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application contains a FastAPI endpoint /BenchmarkTest00344 which takes 
+the 'referer' header from the incoming HTTP request. This 'referer_value' is 
+assigned to the variable 'data' without any sanitization. The code then uses 
+this 'data' variable directly in a subprocess.Popen call with 'shell=True'. The
+command executed is 'echo ' + str(data). Because 'shell=True' is used and the 
+user-controlled input (referer header) is concatenated directly into the shell 
+command string, this is a clear Command Injection (RCE) vulnerability. An 
+attacker can break out of the 'echo' command using shell metacharacters like 
+semicolon, backticks, or pipes to execute arbitrary system commands.
+----------------------------------------
+
+analysis:
+  The endpoint /BenchmarkTest00344 is critically vulnerable to Remote Code 
+Execution (RCE) due to improper neutralization of user-supplied input. The 
+'referer' HTTP header is retrieved and concatenated into a string executed by 
+the system shell via 'subprocess.Popen(..., shell=True)'. Since there is no 
+input validation or sanitization on the 'referer' header, an attacker can 
+supply shell metacharacters (e.g., ';', '&', '|') to inject and execute 
+arbitrary commands with the privileges of the FastAPI application process.
+----------------------------------------
+
+poc:
+  curl -H "Referer: ; whoami > /tmp/pwned" 
+http://target-host/BenchmarkTest00344
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - RCE
+----------------------------------------
+
+context_code:
+----------------------------------------
+

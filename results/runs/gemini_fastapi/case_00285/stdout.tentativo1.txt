@@ -1,0 +1,90 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00285\case_00285.py
+----------------------------------------
+
+scratchpad:
+  The application accepts an 'x-custom-header' from the user request at the 
+/BenchmarkTest00285 endpoint. The input undergoes a JSON parse attempt, 
+followed by a regex validation check. The regex '^+$' is used to filter the 
+input. After validation, the input is concatenated to '/var/app/data/' and 
+passed to Path().write_text(). This creates an Arbitrary File Overwrite (AFO) 
+vulnerability. Although the regex prevents path traversal characters like '/' 
+or '..', an attacker can still overwrite existing files in the /var/app/data/ 
+directory or create new ones if the directory is writable. The 'write_text' 
+operation is the sink. No bypass is needed if the attacker wants to write to 
+files inside that directory. The confidence is high because the flow from HTTP 
+header to file system sink is complete.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to Arbitrary File Overwrite (AFO) because it 
+takes a user-supplied HTTP header ('x-custom-header') and uses it as part of a 
+filename in the 'Path().write_text()' method. While a regex validator exists, 
+it is insufficient to prevent writing to any file within the '/var/app/data/' 
+directory. Since the filename is controlled by the user, they can overwrite 
+existing files within that target directory.
+----------------------------------------
+
+poc:
+  curl -X POST http://<host>/BenchmarkTest00285 -H 'x-custom-header: 
+existing_file.txt'
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application accepts user input via the 'x-custom-header' header in a POST
+request to '/BenchmarkTest00285'. The input is extracted from a JSON object if 
+possible, otherwise treated as a raw string. A regex validation check '^+$' is 
+performed. This regex is insufficient to prevent path traversal because it 
+explicitly allows '.', ' ', '#', '~', and '-'. Specifically, the '.' and ' ' 
+characters allow navigating directory structures (e.g., '..'). Even though 
+forward slashes '/' are blocked, the underlying file system or path handling 
+might be influenced by relative path components. The path is constructed as 
+'/var/app/data/' + str(processed). Since 'processed' can contain '..', an 
+attacker can escape the '/var/app/data/' directory. This constitutes an 
+Arbitrary File Overwrite (AFO) vulnerability as the attacker can write the 
+string 'data' to any file path reachable by the process's user permissions that
+matches the regex (which covers a wide range of characters).
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00285' suffers from an Arbitrary File Overwrite 
+(AFO) vulnerability due to improper validation of user-controlled input used in
+a file path. The regex '^+$' is intended to sanitize input, but it fails to 
+filter out path traversal sequences such as '..'. While the forward slash '/' 
+is not allowed, the '.' character is, which allows an attacker to manipulate 
+the file path using relative path traversal if the operating system or library 
+resolves these paths, or if they simply aim to overwrite files in accessible 
+directories. The application uses 'pathlib.Path().write_text()', which performs
+a file write operation. By crafting an 'x-custom-header' header with a value 
+like '.. .. .. target_file', an attacker can write content to files outside the
+intended '/var/app/data/' directory.
+----------------------------------------
+
+poc:
+  curl -X POST http://target/BenchmarkTest00285 -H 'x-custom-header: .. .. .. 
+home user .ssh authorized_keys'
+----------------------------------------
+
+confidence_score:
+  9
+----------------------------------------
+
+vulnerability_types:
+  - AFO
+----------------------------------------
+
+context_code:
+----------------------------------------
+

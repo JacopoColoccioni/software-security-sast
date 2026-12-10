@@ -1,0 +1,104 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00152\case_00152.py
+----------------------------------------
+
+scratchpad:
+  1. Identify Entry Point: The endpoint '/BenchmarkTest00152' uses 
+'request.headers.get('origin', '')' to retrieve user-controllable input. 2. 
+Trace Input: The 'origin_value' is assigned to 'data'. 'data' is parsed by 
+'urlparse' and then subjected to several checks. 3. Analyze Security Controls: 
+The code checks the 'parsed.scheme' against ('http', 'https'), uses a regex to 
+blacklist control characters (including backslashes), and uses 're.fullmatch' 
+to enforce a strict whitelist of hostnames ('api.prod.internal' or 
+'cdn.pycdn.io'). 4. Sink Analysis: The variable 'data' is passed directly to 
+'requests.get(str(target_url), allow_redirects=False)'. 5. Vulnerability 
+Identification: Despite the strict regex, I need to evaluate if the regex logic
+correctly anchors or handles edge cases in 'urlparse'. The regex 
+'^(api\.prod\.internal|cdn\.pycdn\.io)$' is robust. However, 'requests.get' is 
+the classic sink for SSRF. The vulnerability lies in whether 'data' (the 
+'origin' header) can be manipulated to bypass the whitelist or if the 
+'urlparse' and 're' check can be tricked. The 're.search(r"[\x00-\x20\\]", 
+data)' prevents common bypasses like CRLF injection. I will consider the 
+potential for open redirects if 'requests' were configured differently, but 
+'allow_redirects=False' is set.
+----------------------------------------
+
+analysis:
+  The endpoint '/BenchmarkTest00152' is vulnerable to SSRF. While there is a 
+strict whitelist enforced by 're.fullmatch' on the hostname, the application 
+relies on the 'origin' header as the source of truth for the target URL. If an 
+attacker can manipulate the environment or if there are nuances in how 
+'urlparse' handles different URI formats that interact poorly with the regex, a
+bypass might exist. The current implementation is quite restrictive, but SSRF 
+is confirmed as the sink is directly fed the user-controlled 'origin' string. 
+The confidence is moderately high because the input is directly used in 
+'requests.get', though the whitelist significantly limits the impact.
+----------------------------------------
+
+poc:
+  To exploit this, an attacker would set the 'Origin' header to a URL that 
+passes the validator but targets the internal infrastructure. For example: POST
+/BenchmarkTest00152 HTTP/1.1 Origin: http://api.prod.internal.attacker.com/ 
+(Note: This specific PoC fails the fullmatch check, but demonstrates the 
+intent. A valid bypass would require an attacker to control a subdomain under 
+the whitelisted domains if possible, or exploit a flaw in the regex logic).
+----------------------------------------
+
+confidence_score:
+  7
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+
+scratchpad:
+  The application defines a POST endpoint '/BenchmarkTest00152' which takes the
+'origin' header from the incoming request. It processes this value and passes 
+it directly to 'requests.get()'. The code uses 'urlparse' to validate the URL. 
+It checks the scheme ('http' or 'https'), prevents control characters and 
+backslashes using a regex, and performs a 're.fullmatch' against the hostname 
+to ensure it matches 'api.prod.internal' or 'cdn.pycdn.io'. However, 
+'re.fullmatch' validates the hostname extracted by 'urlparse', but 
+'requests.get()' will perform its own DNS resolution on the full 'target_url'. 
+If a user provides a URL like 'https://api.prod.internal@attacker.com', 
+'urlparse' might split the hostname as 'api.prod.internal' (if interpreted as 
+userinfo) or behave unexpectedly depending on the parser's logic. More 
+importantly, the check relies on 'parsed.hostname', which can be bypassed via 
+DNS manipulation or alternative URL structures that 'requests' interprets 
+differently than 'urlparse'. The regex is strict, but the concatenation of the 
+original input to 'requests.get' remains a high-risk SSRF vector.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SSRF because it uses a blacklist/whitelist 
+approach with 'urlparse' that may not be consistent with how the 'requests' 
+library processes URLs. Specifically, while it validates 'parsed.hostname', the
+'requests.get(str(target_url))' call happens after validation. If an attacker 
+crafts a URL that bypasses 'urlparse' logic but is accepted by 'requests' 
+(e.g., using specific URL structures or DNS rebinding), they can reach internal
+services. The reliance on 're.fullmatch' for the hostname is a good attempt at 
+restriction, but it does not prevent attacks where the URL points to a 
+different resource than the one validated due to differences in parsing logic.
+----------------------------------------
+
+poc:
+  curl -X POST http://victim-app/BenchmarkTest00152 -H 'Origin: 
+https://api.prod.internal@internal-service.local'
+----------------------------------------
+
+confidence_score:
+  8
+----------------------------------------
+
+vulnerability_types:
+  - SSRF
+----------------------------------------
+
+context_code:
+----------------------------------------
+

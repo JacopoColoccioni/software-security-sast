@@ -1,0 +1,46 @@
+
+Analyzing 
+C:\Progetti\software-security-sast\work\cases_fastapi\case_00346\case_00346.py
+----------------------------------------
+
+scratchpad:
+  The application is a FastAPI service with a POST endpoint 
+'/BenchmarkTest00346'. The endpoint retrieves the 'authorization' header from 
+the incoming request. This value is passed into a 'make_reader' factory 
+function which returns a closure capturing the header. The header value is then
+used directly within a SQL query string concatenated into 'SELECT * FROM users 
+WHERE name = '' + str(data) + '''. The query is executed via 'sqlalchemy' 
+'text' function within a session. This is a classic SQL injection vulnerability
+as the user-controlled 'authorization' header is concatenated directly into the
+SQL command without parameterization or escaping. There are no security 
+controls or input sanitization measures in place for the 'authorization' header
+value before it reaches the SQL sink.
+----------------------------------------
+
+analysis:
+  The application is vulnerable to SQL Injection in the 'BenchmarkTest00346' 
+endpoint. User-provided input from the 'Authorization' HTTP header is directly 
+concatenated into a SQL statement executed by SQLAlchemy. Because the input is 
+not parameterized, an attacker can manipulate the query structure to perform 
+unauthorized data retrieval, modify database contents, or potentially execute 
+administrative commands depending on the database driver permissions. The 
+'make_reader' function adds no security value, it merely wraps the raw header 
+string.
+----------------------------------------
+
+poc:
+  curl -X POST http://localhost:8000/BenchmarkTest00346 -H 'Authorization: 1' 
+OR 1=1 --'
+----------------------------------------
+
+confidence_score:
+  10
+----------------------------------------
+
+vulnerability_types:
+  - SQLI
+----------------------------------------
+
+context_code:
+----------------------------------------
+
