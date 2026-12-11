@@ -1,0 +1,16 @@
+# test name,category,real vulnerability,CWE,mount form
+# python-fastapi-2026.12.01 v2026.12.01
+# 360 test cases, dataset 2026.12.01
+# language=python framework=fastapi shape=standalone
+BenchmarkTest00001,pathtraver,false,22,fixed
+BenchmarkTest00003,pathtraver,true,22,fixed
+BenchmarkTest00008,xss,true,79,fixed
+BenchmarkTest00014,ssrf,true,918,fixed
+BenchmarkTest00017,codeinj,false,94,fixed
+BenchmarkTest00044,cmdi,true,78,fixed
+BenchmarkTest00045,xss,false,79,fixed
+BenchmarkTest00068,cmdi,false,78,fixed
+BenchmarkTest00070,sqli,false,89,fixed
+BenchmarkTest00083,codeinj,true,94,fixed
+BenchmarkTest00098,ssrf,false,918,fixed
+BenchmarkTest00116,sqli,true,89,fixed

@@ -1,0 +1,13 @@
+caso,categoria,vulnerabile,stato_esecuzione,tentativi,chiamate_valide,secondi,tipi_trovati,confidenza,esito
+00001,pathtraver,false,ok,1,2,571.1,AFO,9,rilevamento
+00003,pathtraver,true,ok,1,2,594.9,AFO,10,rilevamento
+00008,xss,true,ok,1,2,474.4,XSS,10,rilevamento
+00014,ssrf,true,ok,1,2,495.4,SSRF,10,rilevamento
+00017,codeinj,false,ok,1,1,502.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00044,cmdi,true,ok,1,2,346.3,RCE,10,rilevamento
+00045,xss,false,ok,1,1,290.8,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00068,cmdi,false,ok,1,2,605.1,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00070,sqli,false,errore,2,0,105.3,,,nessun rapporto valido
+00083,codeinj,true,ok,1,2,444.3,RCE,10,rilevamento
+00098,ssrf,false,ok,1,2,782.0,,,nessuna vulnerabilita' (o confidenza sotto soglia)
+00116,sqli,true,errore,2,0,300.5,,,nessun rapporto valido
