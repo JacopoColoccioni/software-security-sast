@@ -8,21 +8,33 @@ Cosa non si può concludere da questi risultati, e perché.
   come Semgrep è penalizzato più di quanto lo sarebbe su codice reale, e un modello che
   ragiona sul codice è favorito. I punteggi non vanno estesi al codice di produzione.
 - **Un solo benchmark e una sola versione** (BenchProctor 2026.12.01, commit 1861ecb). Una
-  seconda suite (FastAPI) è stata usata per verificare che Semgrep non dipenda dal
-  framework; per i modelli linguistici vedi la sezione dedicata del README.
+  seconda suite (FastAPI) è stata usata per Semgrep (360 casi), Gemini (120 casi) e Qwen
+  (12 casi). Le altre cartelle del benchmark (Django e le versioni legacy) non sono state provate.
 
 ## Il campione
 - **6 categorie su 18**, scelte perché Vulnhuntr cerca solo 7 classi di vulnerabilità. Il
-  campione definito dall'ambito di uno strumento può favorirlo. L'analisi di sensibilità
-  (4 categorie, senza pathtraver e ssrf, dove Semgrep non rileva nulla) mostra che il
+  campione definito dall'ambito di uno strumento può favorirlo. L'analisi di sensibilità su
+  Flask (4 categorie, senza pathtraver e ssrf, dove Semgrep non rileva nulla) mostra che il
   vantaggio di Gemini su Semgrep non dipende da questa scelta, ma resta una scelta.
-- **Qwen solo su 12 casi** (1 giro di 12): circa 21 minuti a caso su CPU, circa 40 ore per i
-  120. Il confronto a tre vale solo su quei 12 casi, dove la differenza tra Gemini e Qwen è di un solo caso (6 contro 5 veri positivi): non è distinguibile dal rumore di una ripetizione, che per Gemini ha cambiato 13 verdetti su 120.
+- **Qwen solo su 12 casi per framework** (1 giro di 12 su Flask e 1 su FastAPI): circa 21
+  minuti a caso su CPU in Flask (circa 8 in FastAPI), circa 40 ore per i 120 casi di Flask.
+  Il confronto a tre vale solo su quei 12 casi, dove la differenza tra Gemini e Qwen è di un
+  solo caso in Flask (6 contro 5 veri positivi) e nulla in FastAPI (stesso Score): non è
+  distinguibile dal rumore di una ripetizione, che per Gemini ha cambiato 13 verdetti su 120.
 
 ## Le misure
-- **Poche esecuzioni.** Semgrep è deterministico. Gemini è stato eseguito due volte: il
-  punteggio varia di 1,7 punti (+60,0 e +58,3) ma circa l'11% dei verdetti dei singoli
-  casi cambia da una corsa all'altra. Qwen è stato eseguito una volta.
+- **Poche esecuzioni.** Semgrep è deterministico. Gemini è stato eseguito due volte su Flask:
+  il punteggio varia di 1,7 punti (+60,0 e +58,3) ma circa l'11% dei verdetti dei singoli
+  casi cambia da una corsa all'altra. Qwen è stato eseguito una volta su Flask e una su FastAPI.
+- **Una sola corsa su FastAPI.** Gemini è stato eseguito una volta sul campione FastAPI
+  (+58,3, dentro l'intervallo delle due corse su Flask: +58,3 e +60,0). Su ssrf segnala tutti e
+  10 i casi sicuri, contro 6-7 su 10 in Flask: con una sola corsa non si distingue un effetto
+  del framework dal rumore. La ripetizione non è stata fatta.
+- **Qwen su FastAPI: 12 casi, una corsa.** Due casi (00070 e 00116, entrambi sqli) sono finiti
+  con `Validation failed` al secondo tentativo e contano come "nessun rilevamento", come per
+  Flask: non sono stati rieseguiti, perché rifare solo i casi falliti avvantaggerebbe il modello.
+  Erano anche i primi due della coda, quindi non si distingue un problema dei casi sqli da un
+  avvio a freddo del modello.
 - **Confidenza non calibrata.** Entrambi i modelli riportano confidenza 9-10 anche sui falsi
   positivi e sui rapporti "nessuna vulnerabilità", quindi la soglia (confidenza ≥ 7) non
   filtra nulla in pratica.
@@ -40,11 +52,13 @@ Cosa non si può concludere da questi risultati, e perché.
   (piano gratuito). Modelli più grandi potrebbero dare risultati diversi, e quote e modelli
   del piano gratuito possono cambiare nel tempo.
 - **Errori di Vulnhuntr.** Si interrompe con `Validation failed` se la risposta del modello
-  non è nel formato atteso, senza ritentare: il caso conta come "nessun rilevamento" ed è
-  riportato a parte (3-4 casi su 120 per esecuzione).
-- **Semgrep CE con regole della community** (non Pro, nessuna analisi inter-file con
-  taint tracking): non si può estendere il risultato alla versione commerciale. Il SARIF
-  grezzo non è pubblicato per la licenza delle regole.
+  non è nel formato atteso; Vulnhuntr non riprova, il runner rilancia una volta. Un caso senza
+  rapporto valido conta come "nessun rilevamento" ed è riportato a parte: 3-4 casi su 120 per
+  corsa di Gemini su Flask, 0 su 120 con Gemini su FastAPI, 2 su 12 con Qwen su FastAPI.
+- **Semgrep CE con regole della community** (non Pro): l'analisi del flusso dei dati è
+  limitata rispetto alla versione commerciale, quindi non si può estendere il risultato a
+  quella versione. Il SARIF grezzo di Semgrep non è nel repository (cartella ignorata da Git):
+  si ricostruisce con `scripts/run_semgrep.ps1`.
 
 ## Il processo
 - **Scostamenti dal metodo.** Il caso 00031 (Gemini) è stato rieseguito dopo un problema di
@@ -52,9 +66,13 @@ Cosa non si può concludere da questi risultati, e perché.
   interrotte da errori del servizio (19 con 503, un timeout, una interrotta a mano) sono state
   rifatte; i log dei tentativi sono in `results/archivio/`. Gli errori `Validation failed`
   non sono stati rieseguiti.
-- **Analisi dei casi.** Le 12 schede coprono tutti gli 11 errori del giro 1, più un caso (00035) in cui Gemini ha il verdetto giusto ma un'affermazione falsa, non gli errori
-  dell'intero campione. In una ripetizione alcuni verdetti cambiano (per esempio 00010):
-  una scheda descrive ciò che è successo in una esecuzione.
+- **Disponibilità del servizio.** Il 2026-12-10, dalla tarda mattinata al pomeriggio, il modello
+  Gemini ha risposto con 503 "high demand" a quasi tutte le richieste di Vulnhuntr (una richiesta
+  minima dava 200). La corsa su FastAPI è stata rifatta da zero dopo il ripristino, verso sera.
+- **Analisi dei casi.** Le 12 schede coprono tutti gli 11 errori del giro 1 su Flask, più il
+  caso 00035, dove Gemini ha il verdetto giusto ma un'affermazione falsa. Non coprono gli errori
+  dell'intero campione né quelli di FastAPI. In una ripetizione alcuni verdetti cambiano (per
+  esempio 00010): una scheda descrive ciò che è successo in una esecuzione.
 - **Ambiente.** Windows con PowerShell 5.1. Vulnhuntr richiede Python 3.10 per la libreria
   `parso` (0.8.0, senza grammatica per Python 3.11), quindi gira in un ambiente separato da
   quello di Semgrep.

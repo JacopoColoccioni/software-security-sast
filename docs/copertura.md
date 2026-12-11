@@ -44,6 +44,5 @@ FPR 50,0%, Score +6,7.
   sull'insieme completo per questo.
 - In 3 delle 12 categorie escluse (deserial, securecookie, weakcipher) Semgrep ottiene un
   punteggio positivo che Vulnhuntr non può raggiungere.
-
 - **Su FastAPI** i conteggi di Semgrep sono identici, tranne `securecookie` (0 TP invece di 4)
   e `xss` (9/8/1/2 invece di 7/6/3/4, stesso Score +10,0).

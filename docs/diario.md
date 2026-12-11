@@ -18,22 +18,21 @@
 - Con `num_ctx` 16384 il modello occupa 3,7 GB.
 - Decisione: ragionamento troppo lento su CPU, e non disattivabile in modo affidabile dall'interfaccia compatibile con OpenAI usata da Vulnhuntr. Si passa a `qwen3:4b-instruct-2507-q4_K_M` (senza ragionamento), con `num_ctx` 16384 (`config/Modelfile`).
 - Test con `qwen-vuln` (instruct, senza ragionamento): lettura del prompt ~49 token/s, scrittura ~10 token/s, 100% CPU, 5,1 GB di RAM. Su `benchmark_test_00001.py` (caso sicuro, input validato con lista chiusa) ha risposto "vulnerabile" (command injection): falso positivo.
+
 ## 2026-12-04 – Prova di Vulnhuntr con Qwen (`-l gpt`, 3 file)
 - `case_00020` (cmdi, vulnerabile): RCE, conf. 10, 2 chiamate, 5 min 57 s. Corretto.
 - `case_00067` (sqli, vulnerabile): analisi iniziale SQLI conf. 10 (corretto); l'approfondimento è fallito (`Validation failed`: il modello ha restituito solo `scratchpad`). Vulnhuntr non riprova e termina. 6 min 08 s.
 - `case_00001` (cmdi, sicuro): analisi iniziale RCE conf. 10 (falso allarme); l'approfondimento conclude "nessuna vulnerabilità" (elenco vuoto, ma conf. 10: la sola confidenza non basta). 8 min 30 s.
 - Stima: 6-8 min a file, 12-16 ore per 120 casi.
 - Regole fissate prima delle esecuzioni complete: (1) verdetto = ultimo rapporto valido, rilevamento se `vulnerability_types` non vuoto e confidenza >= 7; (2) in caso di blocco si rilancia una volta, poi si conta come errore (riportato a parte).
+
 ## 2026-12-04 – Decisione sul campione per Qwen
 - Tempi misurati: 6-8 min a file su CPU, 120 casi = 12-16 ore: non sostenibile.
 - Qwen viene eseguito a "giri" bilanciati da 12 casi (`config/case_order.csv`, generato da `scripts/select_cases.py`), con ordine fissato prima dei risultati. Si completano solo i giri che il tempo consente; analisi qualitativa dei casi. Semgrep e Gemini restano sui 120 casi.
 
-
-
 ## 2026-12-05 – Limiti Gemini (livello gratuito, da AI Studio)
 - gemini-3.1-flash-lite: RPM = 15, TPM = 250k, RPD = 500
 - gemini-2.5-flash-lite: RPM = 10, TPM = 250k, RPD = 20
-
 - Stima: 120 casi = circa 250-400 richieste, entro il limite giornaliero di 500 del modello 3.1. Il modello 2.5 (20 al giorno) non e' usabile per le analisi. Limiti non garantiti da Google, letti il 2026-12-05.
 
 ## 2026-12-05 – Prova di Vulnhuntr con Gemini (gemini-3.1-flash-lite, `-l gpt`, 3 file)
@@ -63,37 +62,28 @@
 - Durate (secondi): 00067: 470; 00025: 640; 00020: 778; 00001: 1534; 00057: 620; 00083: 2865 (due tentativi); 00026: 505; 00059: 859; 00035: 827; 00012: 3455 (due tentativi); 00009: 2130; 00010: 600. Totale circa 4 ore e 15 minuti (circa 21 minuti a caso).
 - Correzione della stima: la stima di 6-8 minuti a file veniva da 3 casi semplici. Con 21 minuti a caso, 120 casi richiederebbero circa 40 ore: conferma la scelta di eseguire Qwen solo su giri bilanciati.
 
-## 2026-12-09 – Correzione dell'ambiente di Vulnhuntr e rilancio di 00031
-- Modifica a `scripts/run_vulnhuntr.py`: Vulnhuntr viene lanciato con il proprio ambiente (VIRTUAL_ENV e PATH del venv Python 3.10), non con quello attivo nel terminale; stdout e stderr salvati per ogni tentativo.
-- Caso 00031 rilanciato dopo la modifica (cartella originale con l'errore in `results/archivio/`). Esito: ok (54 s).
-- Punteggi di Gemini sui 120 casi dopo il rilancio: TPR 98.3%, FPR 38.3%, Score 60.0%.
-
 ## 2026-12-07 – Confronto sui 12 casi del giro 1 (stessi casi per tutti)
 - File: `config/key_giro1.csv` (copia del CSV del benchmark ristretta ai 12 casi), `results/confronto_giro1_*.txt`, `results/confronto_giro1_casi.csv`.
 - Semgrep: TP 3, FP 3, FN 3, TN 3, TPR 50,0%, FPR 50,0%, Score +0,0%.
 - Gemini: TP 6, FP 2, FN 0, TN 4, TPR 100%, FPR 33,3%, Score +66,7%.
 - Qwen: TP 5, FP 2, FN 1, TN 4, TPR 83,3%, FPR 33,3%, Score +50,0%. 12 casi senza errori finali, 22 chiamate valide, 254,7 minuti.
 - Nota: con 12 casi (6 vulnerabili, 6 sicuri) ogni caso pesa circa 17 punti percentuali. La differenza tra Gemini e Qwen e' di un solo caso: valori indicativi, da leggere caso per caso.
-## Rilancio del caso 00031 (Gemini) e lettura dei falsi negativi di Semgrep
 
-**Rilancio di 00031.** Dopo aver aggiunto al runner `VIRTUAL_ENV` e `PATH` dell'ambiente
-virtuale per il sottoprocesso, il caso 00031 è stato rieseguito con Gemini e si è concluso
-senza errori in 54 s. La cartella del tentativo fallito è archiviata in
-`results/archivio/gemini_case_00031_errore_ambiente`. La causa dell'errore va quindi
-attribuita all'ambiente di esecuzione e non al modello. Nuovo punteggio Gemini sui 120
-casi: TPR 98,3 %, FPR 38,3 %, Score 60,0 (prima: 98,3 % / 38,3 % / +60,0 %).
+## 2026-12-09 – Correzione dell'ambiente di Vulnhuntr e rilancio di 00031
+- Modifica a `scripts/run_vulnhuntr.py`: Vulnhuntr viene lanciato con il proprio ambiente (VIRTUAL_ENV e PATH del venv Python 3.10), non con quello attivo nel terminale; stdout e stderr salvati per ogni tentativo.
+- Caso 00031 rilanciato dopo la modifica (cartella originale con l'errore in `results/archivio/gemini_case_00031_errore_ambiente`). Esito: ok (54 s). La causa dell'errore va quindi attribuita all'ambiente di esecuzione e non al modello.
+- Punteggi di Gemini sui 120 casi dopo il rilancio: TPR 98,3%, FPR 38,3%, Score +60,0% (invariati). Il caso 00031 ora ha un rapporto valido, ma non modifica nessuna delle classificazioni.
 
-**Falsi negativi di Semgrep in parte dovuti allo scoring.** Per i casi 00009 e 00035 Semgrep
-ha segnalato la riga corretta, ma con una regola la cui CWE non è quella attesa dal
-benchmark: `dynamic-urllib-use-detected` dichiara CWE-939 (atteso 918, SSRF) e
-`render-template-string` dichiara CWE-96 (atteso 79, XSS). Lo scorer in modalità `cwe`
-non conta queste rilevazioni, quindi risultano falsi negativi. Semgrep ha guardato il
-punto giusto con l'etichetta sbagliata: il falso negativo è quindi in parte un effetto
-dello scoring e non solo dello strumento. Da riportare anche tra i limiti nel README.
-Il caso 00026 resta un falso negativo pieno: nessuna regola è scattata.
-Il caso 00031 ora ha un rapporto valido, ma non modifica nessuna delle classificazioni.
+## 2026-12-09 – Falsi negativi di Semgrep in parte dovuti allo scoring
+Per i casi 00009 e 00035 Semgrep ha segnalato la riga corretta, ma con una regola la cui CWE
+non è quella attesa dal benchmark: `dynamic-urllib-use-detected` dichiara CWE-939 (atteso 918,
+SSRF) e `render-template-string` dichiara CWE-96 (atteso 79, XSS). Lo scorer in modalità `cwe`
+non conta queste rilevazioni, quindi risultano falsi negativi. Semgrep ha guardato il punto
+giusto con l'etichetta sbagliata: il falso negativo è quindi in parte un effetto dello scoring
+e non solo dello strumento. Da riportare anche tra i limiti. Il caso 00026 resta un falso
+negativo pieno: nessuna regola è scattata.
 
-## Analisi di sensibilità sul campione
+## 2026-12-09 – Analisi di sensibilità sul campione
 
 Domanda: il campione (6 categorie scelte in base a Vulnhuntr) favorisce Vulnhuntr perché
 Semgrep è cieco su pathtraver e ssrf? Ho rifatto il punteggio sulle sole 4 categorie
@@ -111,7 +101,7 @@ FPR 65%, Score +35), mentre Semgrep ottiene 0 (cieco). Togliendo le due categori
 differenza tra i due strumenti passa da 53,3 a 62,5 punti: la scelta del campione non
 gonfia il vantaggio di Gemini. Limite: Gemini è stato eseguito una sola volta.
 
-## Semgrep su un secondo framework (FastAPI)
+## 2026-12-09 – Semgrep su un secondo framework (FastAPI)
 
 Stesso procedimento della suite Flask, stesso commit del benchmark, cartella `fastapi`
 (360 casi). Un SARIF per cartella, come richiesto dallo scorer.
@@ -127,17 +117,20 @@ Confronto per categoria: sqli, cmdi, codeinj, deserial, weakcipher, xxe e le 10 
 con rilevazioni nulle danno gli stessi conteggi in entrambe le suite. Differenze: in
 `securecookie` Semgrep passa da 4 TP (TPR 40%) a 0 con FastAPI (probabilmente le regole sui
 cookie sono scritte per l'API di Flask; non verificato), e in `xss` da 7/6/3/4 a 9/8/1/2
-(stesso Score +10). Conclusione: sulle categorie del campione Semgrep si comporta come
-con Flask; una dipendenza dal framework esiste ma è fuori dal campione.
+(stesso Score +10).
+
+Conclusione: sul campione il punteggio di Semgrep è lo stesso (+6,7), ma i conteggi cambiano per
+xss (9/8/1/2 contro 7/6/3/4, stesso Score +10); la differenza maggiore, securecookie, è fuori
+dal campione. Una dipendenza dal framework esiste, anche se piccola sulle categorie del campione.
 Limite: due sole suite, singola esecuzione (Semgrep è deterministico).
 
-## Test di ripetibilità (Gemini, 120 casi, seconda esecuzione)
+## 2026-12-09 – Test di ripetibilità (Gemini, 120 casi, seconda esecuzione)
 
 Stesso modello, stessi casi, stesse regole di verdetto. La seconda corsa ha richiesto
-un'integrazione: 19 casi con errore 503 di Google e 1 timeout (00196) sono stati spostati in
-`results/archivio/gemini_rip1_errori_infrastruttura` e rieseguiti (errori del servizio, non
-del modello: scostamento dal metodo, da dichiarare). Gli errori `Validation failed` di
-Vulnhuntr sono stati lasciati come errori.
+un'integrazione: 21 casi (19 con errore 503 di Google, 1 timeout nel 00196, 1 interrotto a mano
+nel 00238) sono stati spostati in `results/archivio/gemini_rip1_errori_infrastruttura` e
+rieseguiti (errori del servizio, non del modello: scostamento dal metodo, da dichiarare). Gli
+errori `Validation failed` di Vulnhuntr sono stati lasciati come errori.
 
 | Esecuzione | TP/FP/FN/TN | TPR | FPR | Score |
 |---|---|---|---|---|
@@ -166,4 +159,23 @@ ricreata; il caso completato in precedenza è stato rieseguito).
 Cinque casi hanno richiesto il secondo tentativo (00070, 00241, 00282, 00346, 00353); nessuno
 è rimasto in errore. Lo Score di Gemini (+58,3) cade nell'intervallo delle due corse su Flask
 (+58,3 e +60,0). Su ssrf Gemini segnala tutti e 10 i casi sicuri (Score 0 in quella categoria),
-contro 6-7 su 10 in Flask: con una sola corsa non si distingue un effetto del framework dal rumore.
+contro 6-7 su 10 in Flask: con una sola corsa non si distingue un effetto del framework dal
+rumore. Non è stata fatta una seconda corsa su FastAPI.
+
+## 2026-12-11 – Qwen su FastAPI e confronto sui 12 casi
+
+Primo giro (12 casi, 1 vulnerabile e 1 sicuro per categoria) di Qwen3 4B su FastAPI, con lo stesso
+metodo di Flask. 10 casi hanno dato un rapporto valido al primo tentativo; 2 (00070 e 00116, entrambi
+sqli) sono finiti con `Validation failed` al secondo tentativo e contano come "nessun rilevamento".
+Non sono stati rieseguiti, come per i casi analoghi di Flask. Sono anche i primi due della coda, quindi
+categoria e posizione sono sovrapposte: non si distingue un problema dei casi sqli con SQLAlchemy da
+un avvio a freddo del modello. Tempo totale 92 minuti.
+
+| Strumento | TP | FP | FN | TN | TPR | FPR | Score |
+|---|---|---|---|---|---|---|---|
+| Semgrep | 4 | 3 | 2 | 3 | 66,7% | 50,0% | +16,7 |
+| Gemini | 6 | 2 | 0 | 4 | 100,0% | 33,3% | +66,7 |
+| Qwen | 5 | 1 | 1 | 5 | 83,3% | 16,7% | +66,7 |
+
+Su Flask gli stessi 12 casi avevano dato Semgrep 0,0, Gemini +66,7, Qwen +50,0. Con 12 casi un caso
+vale 16,7 punti, quindi la parità tra Gemini e Qwen su FastAPI non è distinguibile dal rumore.
