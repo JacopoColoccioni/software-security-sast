@@ -22,6 +22,18 @@ Cosa non si può concludere da questi risultati, e perché.
   solo caso in Flask (6 contro 5 veri positivi) e nulla in FastAPI (stesso Score): non è
   distinguibile dal rumore di una ripetizione, che per Gemini ha cambiato 13 verdetti su 120.
 
+## Quanto fidarsi dei numeri
+- **Peso di un caso.** Sui 120 casi (60 vulnerabili e 60 sicuri) un caso sposta lo Score di
+  1,7 punti; su 12 casi (6 e 6) di 16,7 punti; in una singola categoria (10 e 10) di 10 punti.
+- **Gemini contro Qwen (12 casi).** La differenza è di un caso in Flask e nulla in FastAPI:
+  non permette di dire quale dei due sia migliore.
+- **Gemini contro Semgrep (120 casi).** La distanza è tra 51,6 e 53,3 punti, l'effetto di circa trenta casi, ben più dei 1,7 punti di scarto tra le due corse
+  di Gemini. È la conclusione più solida dello studio, nei limiti del benchmark sintetico.
+- **Singole categorie.** Con 20 casi per categoria le differenze tra categorie o tra framework
+  (per esempio ssrf) non sono interpretabili.
+- **Rumore tra corse.** Misurato solo per Gemini su Flask: 13 verdetti su 120 cambiati, Score
+  +60,0 e +58,3. Per Qwen e per FastAPI non è misurato.
+
 ## Le misure
 - **Poche esecuzioni.** Semgrep è deterministico. Gemini è stato eseguito due volte su Flask:
   il punteggio varia di 1,7 punti (+60,0 e +58,3) ma circa l'11% dei verdetti dei singoli
@@ -57,8 +69,9 @@ Cosa non si può concludere da questi risultati, e perché.
   corsa di Gemini su Flask, 0 su 120 con Gemini su FastAPI, 2 su 12 con Qwen su FastAPI.
 - **Semgrep CE con regole della community** (non Pro): l'analisi del flusso dei dati è
   limitata rispetto alla versione commerciale, quindi non si può estendere il risultato a
-  quella versione. Il SARIF grezzo di Semgrep non è nel repository (cartella ignorata da Git):
-  si ricostruisce con `scripts/run_semgrep.ps1`.
+  quella versione. I SARIF grezzi di Semgrep non sono nel repository (cartella ignorata da
+  Git): si ricostruiscono con `scripts/run_semgrep.ps1` per Flask e con il comando indicato nel
+  README per FastAPI.
 
 ## Il processo
 - **Scostamenti dal metodo.** Il caso 00031 (Gemini) è stato rieseguito dopo un problema di

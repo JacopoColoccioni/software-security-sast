@@ -10,7 +10,7 @@
 - 361 file analizzati (360 casi + `app_runtime.py`), 371 regole eseguite, 232 segnalazioni.
 - Campione di 120 casi (6 categorie): Score +6,7% (TPR 56,7%, FPR 50,0%).
 - Comportamento osservato: `cmdi` e `codeinj` segnalano tutti i casi, anche i sicuri (FPR 100%); `pathtraver` e `ssrf` non producono segnalazioni; `sqli` e `xss` trovano 7 casi su 10 con falsi allarmi.
-- Ipotesi da verificare nell'analisi manuale: le regole segnalano la funzione pericolosa a prescindere dalla sanitizzazione; Semgrep CE non segue il flusso tra funzioni e file.
+- Ipotesi da verificare nell'analisi manuale: le regole segnalano la funzione pericolosa a prescindere dalla sanitizzazione; l'analisi del flusso dei dati di Semgrep CE è limitata rispetto alla versione commerciale.
 - File: `results/semgrep_sample120.txt`, `results/semgrep_full360.txt`, `scripts/run_semgrep.ps1`.
 
 ## 2026-12-04 – Ollama e scelta del modello
@@ -179,3 +179,8 @@ un avvio a freddo del modello. Tempo totale 92 minuti.
 
 Su Flask gli stessi 12 casi avevano dato Semgrep 0,0, Gemini +66,7, Qwen +50,0. Con 12 casi un caso
 vale 16,7 punti, quindi la parità tra Gemini e Qwen su FastAPI non è distinguibile dal rumore.
+
+## 2026-12-11 – Ripetizione di Gemini su FastAPI: non eseguita
+
+Tentata la mattina dell'11 dicembre, interrotta subito per errori di limite/servizio
+dell'API. Non è stata ripresa; nessun dato di quella corsa è stato usato.
