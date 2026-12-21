@@ -1,0 +1,15 @@
+{
+  "caso": "00118",
+  "file": "case_00118.py",
+  "categoria": "pathtraver",
+  "vulnerabile": "true",
+  "giro": 3,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 399.7,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-15T13:40:27"
+}

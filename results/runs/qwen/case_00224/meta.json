@@ -1,0 +1,15 @@
+{
+  "caso": "00224",
+  "file": "case_00224.py",
+  "categoria": "codeinj",
+  "vulnerabile": "false",
+  "giro": 4,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 308.0,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-15T17:18:11"
+}

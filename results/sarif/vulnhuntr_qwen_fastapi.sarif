@@ -170,6 +170,50 @@
           }
         },
         {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00010 receives a POST request and extracts the 'session_token' cookie value. It uses str(cookie_value).partition('\\x00') to split the value at the null byte, then takes the first part (data) and directly concatenates it into an HTML string: '<div>' + str(data) + '</div>'. This string is returned via a StreamingResponse with media_type='text/html'.\n\nUser input (the session_token cookie) is not validated or sanitized. The raw data is passed through str() and concatenated into HTML with no escaping. This is a classic reflected XSS vulnerability where user-controlled input is rendered directly in HTML output.\n\nThe vulnerability is remotely exploitable because a user can craft a request with a session_token cookie containing malicious JavaScript, which will be executed in the browser when the response is rendered. For example, a cookie value of 'javascript:alert(1)\\x00' would result in the browser executing 'javascript:alert(1)' when the page loads.\n\nThe example_b"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00010.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application has a remote, exploitable Cross-Site Scripting (XSS) vulnerability in the /BenchmarkTest00011 endpoint. A user can send a request with a specially crafted 'authorization' header containing a JavaScript payload. The input is passed directly to the reader function, which strips whitespace but does not sanitize or encode the input. The raw input is then converted to a string and embedded into an HTML response using HTMLResponse. Since HTMLResponse outputs the string as raw HTML, any script embedded in the input will be executed in the browser. The example bypasses show that payloads like <script>alert(1)</script> or javascript:alert(1) can be used to trigger execution. The vulnerability is confirmed because the user input is reflected in an unescaped HTML context, and the request comes from a remote user via an HTTP request. There is no filtering, escaping, or sanitization. The vulnerability is remotely exploitable and has a high confidence score due to the complete and tr"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00011.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
           "ruleId": "vulnhuntr/SSRF",
           "level": "warning",
           "message": {
@@ -180,6 +224,94 @@
               "physicalLocation": {
                 "artifactLocation": {
                   "uri": "testcode/benchmark_test_00014.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00023 accepts a POST request with an XML body. The body is read via request.body(), decoded to UTF-8, and stored in xml_value. This value is then used directly in a requests.get() call with the string data as the URL. There is no input validation, no protocol restriction, no domain filtering, and no sanitization. The user can inject any string, including URLs with protocols like file://, dict://, ftp://, etc., which are explicitly listed in the example bypasses. Since requests.get() makes an outbound HTTP request to the provided string, and the input is unfiltered, this creates a remote SSRF vulnerability. The attacker can craft a payload such as <xml><data>file:///etc/passwd</data></xml> to trigger a request to /etc/passwd on the server, potentially exposing sensitive system files. The server will make a request to this path, and if the system allows file access via HTTP, the file may be served. The vulnerability is remotely exploitable because the attacker "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00023.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00024 receives a POST request body, decodes it as UTF-8, and determines if it is JSON or text based on whether it starts with '{'. The value is then passed directly to requests.get() as a URL. The requests.get() call is made with allow_redirects=False, but the URL is derived directly from user input with no validation or filtering. This allows an attacker to provide a URL that points to a local file or internal service, such as file:///etc/passwd, which will be accessed via an outgoing HTTP request.\n\nThis constitutes a Server-Side Request Forgery (SSRF) vulnerability because the server is making an outgoing request to a URL provided by the user, and there is no validation or filtering of the URL. The user input is not sanitized, and no protocol or domain validation is performed. The application has no mechanism to prevent requests to local files or internal services.\n\nExample bypasses in the provided list (e.g., file:///etc/passwd) are valid and will be explo"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00024.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to a remotely exploitable Server-Side Request Forgery (SSRF) vulnerability in the /BenchmarkTest00026 endpoint. A user can inject a custom header 'x-custom-header' with a value that includes a URL scheme such as 'file://', 'dict://', or 'ftp://'. The value of this header is directly parsed using urllib.parse.urlparse, and the hostname from the parsed URL is used to establish a socket connection via socket.create_connection. Since no validation is performed on the URL, and the hostname is directly used in a network request, an attacker can craft a malicious header to make the server connect to internal services or local files.\n\nFor example, a request with the header 'x-custom-header: file:///etc/passwd' would cause the server to attempt a connection to '127.0.0.1' on port 80, which is a valid local host. However, the actual behavior depends on how the socket connection is handled \u2014 if the hostname is resolved to a local address (e.g., 127.0.0.1), and if the"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00026.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00036 receives a cookie named 'session_token' from a remote client. This cookie value is then passed through a normalize() function that strips whitespace and is directly used as the URL in an outbound HTTP request via urllib.request.urlopen().\n\nThe application uses urllib.request.Request with the user-controlled input as the URL. This means that any input provided in the 'session_token' cookie can be interpreted as a URL and used in an HTTP request.\n\nThe custom HTTPRedirectHandler blocks redirects, which reduces the risk of DNS rebinding or redirect-based attacks, but does not prevent SSRF. The input is not validated or restricted to safe protocols or domains.\n\nBecause the input is directly used in a network request with no validation, an attacker can exploit this to make the server make a request to a local file or internal service.\n\nFor example, setting the 'session_token' cookie to 'file:///etc/passwd' would cause the server to attempt to fetch th"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00036.py"
                 }
               }
             }
@@ -215,6 +347,185 @@
           }
         },
         {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00048 accepts a user input field via Form field 'field' in a POST request. The input is directly assigned to field_value and then passed into a string formatting operation using '{}'.format(field_value). The result is then rendered directly in an HTML response using HTMLResponse. The HTML output is constructed as: &lt;div&gt;{data}&lt;/div&gt;, where data is the raw input from the user. Since no escaping or sanitization is performed, any user-controlled content is rendered directly in the HTML, including JavaScript code. This allows for reflected XSS where a user can inject a script tag such as <script>alert(1)</script> into the 'field' parameter. The response will then render that script directly in the HTML page, and when loaded in a browser, the script will execute. The example_bypasses provided show that payloads like <script>alert(document.domain)</script> are recognized and can execute in such environments, confirming that the application is vulnerable "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00048.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00056 accepts a referer header, extracts its value, splits it by commas, joins it with spaces, and then executes a shell command using subprocess.Popen with shell=True. The user input is not validated or sanitized, and the command is directly injected into a shell command string. This allows an attacker to inject arbitrary shell commands via the referer header.\n\nThis is a classic Remote Code Execution (RCE) vulnerability. The use of shell=True with user-controlled input enables command injection. The payload can be crafted to execute arbitrary system commands, such as 'id', 'ls', or 'rm /etc/passwd'.\n\nExample payloads:\n- referer: id\n- referer: ls\n- referer: touch /tmp/test && echo 'hello' > /tmp/test\n\nThe vulnerability is directly exploitable via an HTTP POST request to /BenchmarkTest00056 with a referer header. The server executes the command as a shell, and any command in the referer value is interpreted and executed.\n\nThe example bypass techniques confirm "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00056.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00061 receives a POST request and extracts the 'authorization' header. The value of this header is directly assigned to the variable 'data' and then passed to subprocess.run() with shell=True. The command executed is 'echo ' + str(data), which means the entire user-supplied value is concatenated into a shell command and executed. This is a classic command injection vulnerability. Since shell=True is used, any shell metacharacters or command constructs in the input can be interpreted by the shell, allowing an attacker to execute arbitrary commands. For example, an input like 'id; ls' would result in the shell executing 'id' and then 'ls'. This vulnerability is remotely exploitable via an HTTP POST request with a malicious Authorization header. The example bypass techniques in the provided list (e.g., __import__('os').system('id')) confirm that Python's dynamic execution capabilities can be used to execute system commands, but in this case, the vulnerability is"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00061.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00067 accepts a User-Agent header and validates it against a regex pattern that only allows values in (asc|desc|name|created). If the input matches, it is passed to the Python exec() function via compilation. This creates a Remote Code Execution (RCE) vulnerability because:\n\n1. The user input is directly passed into the exec() function, which executes arbitrary Python code.\n2. The regex validation is weak and can be bypassed using inputs like 'asc;__import__('os').system('id')' or 'name;__import__('os').system('id')'.\n3. The example bypasses in the context show that techniques like __import__('os').system('id') can be used to execute system commands.\n4. The input is not sanitized or escaped, and there is no further validation or filtering.\n\nThe vulnerability is remotely exploitable because an attacker can send a malicious User-Agent header in an HTTP request to trigger the endpoint and execute arbitrary Python code.\n\nThe PoC uses a User-Agent header t"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00067.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00069 receives a POST request with a JSON body containing a 'payload' field. This input is passed through a UserInput model, stripped of whitespace, and then passed to markdown.markdown() to convert it into HTML. The resulting HTML content is then sanitized using bleach.clean(), and finally rendered in a Jinja2 template using {{ value|safe }}. The |safe filter in Jinja2 disables HTML escaping, meaning that any HTML content \u2014 including malicious scripts \u2014 will be rendered directly in the output. Since the user input is reflected in the output without proper sanitization, and the |safe filter is used, this creates a reflected XSS vulnerability. The input is not validated or filtered, and even though bleach is used, the markdown conversion may introduce unescaped HTML content. The use of |safe in the template makes the output unsafe, allowing arbitrary HTML to be rendered. This vulnerability is remotely exploitable via a simple POST request to /BenchmarkTest0006"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00069.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The application has a remotely exploitable Local File Inclusion (LFI) vulnerability in the /BenchmarkTest00071 endpoint. A user can submit a form with a field value containing path traversal sequences (e.g., ../../), which will be used directly to construct a file path via (base / data). The path is then resolved and opened with open(checked_path, 'r').\n\nThe vulnerability arises because the input field 'field' is not validated or sanitized. The input is passed directly to form.payload, then used in the path construction. The validation check base not in candidate.parents and candidate != base may be bypassed if the input contains path traversal sequences that resolve to a file outside the base directory.\n\nFor example, if the user submits field=../../etc/passwd, then candidate becomes /var/app/data/../../etc/passwd, which resolves to /etc/passwd. This path is then opened and read, allowing the attacker to read system files such as /etc/passwd.\n\nThe example bypasses in the context (e.g.,"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00071.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00078 receives a POST request and extracts the User-Agent header. The value is split by commas, stripped of whitespace, and reassembled into a string. This string is directly used as the value in a SQL WHERE clause: User.id == data. Since the ORM does not sanitize or escape this input, and because the input is used in a raw SQL condition, an attacker can inject SQL commands. For example, injecting ' OR '1'='1' would result in a query like SELECT * FROM users WHERE id = ' OR '1'='1', which would return all users. Similarly, payloads like ' UNION SELECT username, password FROM users-- could be used to extract sensitive data. This is a classic SQL injection vulnerability, and the input is directly used in a database query without any parameterization. The vulnerability is remotely exploitable via an HTTP request to the endpoint with a crafted User-Agent header. No additional context is required to validate this analysis."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00078.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00079 accepts a POST request and returns a streaming HTML response. The raw body of the request is read using request.body(), decoded as UTF-8, and then directly concatenated into an HTML string using str(raw_body). This means that any input provided by the user in the request body is reflected in the output without any sanitization or encoding.\n\nThe response is returned as text/html with the content: '<div>' + raw_body + '</div>'. Since raw_body contains user input, and that input is not sanitized or encoded, any malicious content such as <script> or javascript: will be rendered directly in the HTML output.\n\nThis constitutes a reflected Cross-Site Scripting (XSS) vulnerability. An attacker can inject a script into the request body and have it executed in the victim's browser when the page is loaded.\n\nThe example bypasses provided in <example_bypasses> confirm this: <script>alert(document.domain)</script> is a valid payload that would execute when rendered in"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00079.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
           "ruleId": "vulnhuntr/RCE",
           "level": "warning",
           "message": {
@@ -225,6 +536,1392 @@
               "physicalLocation": {
                 "artifactLocation": {
                   "uri": "testcode/benchmark_test_00083.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00086 in the FastAPI application is vulnerable to Remote Code Execution (RCE) due to the direct use of os.system with user-controlled input. The user input comes from the 'session_token' cookie in an HTTP POST request. The value of this cookie is retrieved via request.cookies.get('session_token', ''), then split on commas with str.split(',') and joined with spaces using ' '.join(parts), forming a string 'data'. This string is then concatenated directly into the os.system command: os.system('echo ' + str(data)). Since the input is not validated, sanitized, or escaped, and since os.system executes shell commands, any command that can be constructed from the input will be executed. For example, if the user sends a cookie value of 'id', the server will execute 'echo id'. If the user sends a value like 'id; ls', it will execute 'echo id; ls'. This is a classic command injection vulnerability. The vulnerability is remotely exploitable because it relies on a user-co"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00086.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00090 accepts a form upload with a field named 'upload'. The filename of the uploaded file is extracted from the request using getattr((await request.form()).get('upload'), 'filename', ''). This user-controlled input is then directly used in a file path: '/var/app/data/' + str(data). The resulting path is opened and read using open() in read mode. There is no input validation, sanitization, or path normalization. The file path is constructed via string concatenation, which allows arbitrary path traversal. The example bypasses provided in the context (e.g., '../../../../etc/passwd', '/proc/self/environ') demonstrate that an attacker can craft a filename that resolves to system files. The file system operations are not restricted to a whitelist of safe files. The endpoint is accessible via a remote HTTP POST request, making it a remotely exploitable Local File Inclusion (LFI) vulnerability. The vulnerability is confirmed to be present and exploitable without re"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00090.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00092 accepts a user-agent header and uses it as input in a string formatting operation. The resulting string is passed directly to Python's exec() function, which evaluates it as executable Python code. This creates a Remote Code Execution (RCE) vulnerability because any malicious Python code in the User-Agent header can be executed on the server.\n\nThe vulnerability is remotely exploitable because an attacker can send a crafted HTTP request with a User-Agent header containing a Python expression that executes system commands. For example, a payload like 'user-agent: __import__('os').system('id')' would result in the server executing the 'id' command, revealing system information.\n\nThe use of exec() with untrusted user input is a critical security flaw. Even if the input is sanitized at the string level, the execution of arbitrary Python code through exec() allows for complete command injection. The provided example bypasses (e.g., globals()['__builtins__']._"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00092.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The provided FastAPI endpoint '/BenchmarkTest00094' is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability. The user input from the 'field' form field is directly concatenated into a SQL query using string concatenation without any parameterization or escaping. The input is validated via a regex that allows only a limited set of characters, but this does not prevent SQL injection. The query is constructed as: db.execute(\"SELECT * FROM users WHERE id = '\" + str(processed) + \"'\"). This pattern is a classic indicator of SQL injection, as user input is directly embedded into the SQL string.\n\nThe vulnerability is remotely exploitable because the endpoint accepts user input via a POST request from a remote client. A remote attacker can send a crafted payload to exploit this vulnerability. The bypass techniques provided in the example, such as ' UNION SELECT username, password FROM users--', are directly applicable and would execute in this context.\n\nThe confidence score i"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00094.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00096 accepts a query parameter 'id' and directly reflects it in an HTML response using a Jinja2 template. The input is not validated or escaped. The template uses the |safe filter, which disables HTML escaping. This means any user-controlled input is rendered as raw HTML. A remote attacker can inject JavaScript payloads into the 'id' parameter, which will be executed in the browser when the page is loaded. For example, a payload like 'javascript:alert(1)' will be rendered as <div>{{ value|safe }}</div> with the value being 'javascript:alert(1)', resulting in a script execution. The example bypasses provided confirm that template injection and execution of arbitrary code is possible in such contexts. The vulnerability is directly exploitable via a remote HTTP request. No additional context is required because all components are present in the provided code. The vulnerability is a classic case of unsafe template rendering with the |safe filter, which is a know"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00096.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00097 receives a POST request with a JSON body. The body is decoded and parsed using json.loads. The resulting 'variables.input' value is converted to a string and passed to compile() with the filename '<rule>' and mode 'exec'. The compiled code is then executed via exec().\n\nThe user input is directly passed to the exec() function without any validation, sanitization, or restriction. This allows any valid Python expression or statement to be executed in the server's Python environment.\n\nThis is a classic Remote Code Execution (RCE) vulnerability. The attacker can send a crafted JSON payload containing a Python expression that executes arbitrary commands, such as:\n- __import__('os').system('id')\n- globals()['__builtins__'].__import__('os').system('id')\n- getattr(__import__('os'), 'system')('id')\n\nThese expressions are shown in the example bypasses, confirming that such payloads are feasible.\n\nThe vulnerability is remotely exploitable because:\n- The endpoint is"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00097.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00101 accepts a POST request with a header 'x-custom-header'. The value of this header is first attempted to be parsed as JSON. If parsing fails, the raw header value is used. This value is then concatenated to '/var/app/data/' to form a file path, and the file is opened and read. There is no validation or sanitization of the input value. The file path is constructed via string concatenation, which allows for path traversal. An attacker can supply a payload like '../../../../etc/passwd' to traverse to system files. The example bypasses provided in the context confirm this technique. The file is read directly with no checks on the path, making it a remotely exploitable Local File Inclusion (LFI) vulnerability. The vulnerability exists in the file path construction and has no mitigations. The security headers middleware only sets content-type options and does not prevent file inclusion. The exception handler returns a generic error and does not expose sensitive"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00101.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The application endpoint /BenchmarkTest00107 receives a user-controlled header 'x-custom-header'. This header value is directly used to construct a file path: '/var/app/data/' + str(data). The constructed path is then used in a Path object to write text content to a file using write_text().\n\nThere is no input validation or sanitization of the header value. The string is directly concatenated into a file path without any checks for path traversal, directory traversal, or file name validity.\n\nThe file path is constructed as '/var/app/data/' + str(data). If the user sends a header value like 'x-custom-header: ../../../etc/passwd', the resulting path becomes '/var/app/data/../../../etc/passwd'. On Unix-like systems, this resolves to '/etc/passwd', allowing the attacker to overwrite a critical system file.\n\nThe write_text() function performs a direct file write operation on the filesystem. There is no restriction on where the file is written, and no validation that the path is within a safe"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00107.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a reflected Cross-Site Scripting (XSS) vulnerability in the /BenchmarkTest00118 endpoint. A user input in the 'payload' field is processed through markdown.markdown() and then sanitized by bleach.clean(). However, the sanitized output is then rendered in an HTML response via a Jinja2 template using the {{ value|safe }} filter, which disables output escaping. This means that any HTML or JavaScript content that survives the bleach sanitization will be rendered directly in the HTML output.\n\nAlthough bleach is designed to sanitize HTML, it has known limitations and may not fully prevent script tag injection, especially when markdown content is involved. Markdown can generate HTML that includes script tags (e.g., from inline code blocks or HTML-like syntax), and bleach may not strip these completely. If the input contains such content, it will be rendered as-is in the response.\n\nThe use of |safe in Jinja2 is a critical vulnerability because it bypasses all HTML esca"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00118.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00125 receives a session_token cookie from the client. This cookie value is unquoted and parsed using urlparse. The input is then validated to ensure it has a scheme of http or https, does not contain control characters (via a regex), and the hostname matches one of two whitelisted values: 'api.prod.internal' or 'cdn.pycdn.io'. If all checks pass, the server makes a GET request to the URL provided in the cookie using requests.get().\n\nThe vulnerability arises because:\n1. The input is directly used as a URL in a network request with no additional filtering.\n2. The validation of the scheme only checks for 'http' or 'https', allowing other schemes like 'file://', 'dict://', 'ftp://', etc.\n3. The hostname validation uses a fullmatch against a hardcoded string, which does not prevent domain spoofing or subdomain manipulation.\n4. The control character check (re.search(r'[\u0000- \\]', data)) is insufficient because it only checks for a subset of control characters and doe"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00125.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00130 accepts a custom header 'x-custom-header'. The value of this header is read and processed. The input is split at the null byte (\\x00) using str().partition('\\x00'), and the first part is extracted as 'data'. This data is then validated using a regular expression that only allows values 'asc', 'desc', 'name', or 'created'. If the value is not in this set, a 400 error is returned. Otherwise, the value is directly embedded into an HTML response via HTMLResponse('&lt;div&gt;' + str(processed) + '&lt;/div&gt;').\n\nThe critical vulnerability is that the user input is not sanitized or encoded before being rendered in an HTML response. The input is directly concatenated into an HTML string using string concatenation, which means any user-controlled content, including JavaScript, will be rendered as raw HTML.\n\nThis creates a reflected XSS vulnerability. An attacker can send a request with a custom header like 'x-custom-header: <script>alert(1)</script>' or 'x-cus"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00130.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00133 accepts a session_token cookie from a remote HTTP request. The value of this cookie is base64-decoded and then directly inserted into a SQL query string via text() without any sanitization or escaping. This is a direct SQL injection vulnerability. The user input (the base64-encoded session_token) is not validated or filtered, and it is concatenated directly into a SQL query using string concatenation. An attacker can craft a malicious base64-encoded string that, when decoded, results in a SQL injection payload (e.g., ' OR 1=1 -- ). This would allow the attacker to execute arbitrary SQL commands on the database. The vulnerability is remotely exploitable because the cookie is sent via an HTTP request from a client. The security controls in place (X-Content-Type-Options, error handling) do not mitigate this SQL injection. There is no indication of file system access, SSRF, RCE, XSS, or IDOR. The application does not allow file uploads, no direct object ref"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00133.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00138/{id} receives a path parameter 'id' which is directly used as the target URL in an outbound HTTP request via urllib.request.urlopen(). The input is parsed using urlparse and validated against a strict whitelist of hostnames ('api.prod.internal' or 'cdn.pycdn.io') and schemes ('http', 'https'). However, the validation is insufficient: it does not prevent the use of alternative protocols such as file://, dict://, or gopher://, which are explicitly listed in the example bypasses. These protocols can be used to access local files or internal services, leading to Server-Side Request Forgery (SSRF). For instance, a request to /BenchmarkTest00138/file:///etc/passwd would be parsed and sent as a request to file:///etc/passwd, bypassing the hostname check because the hostname is 'localhost' or an internal IP, and the scheme is 'file'. The regex re.search(r\"[\\x00-\\x20\\\\]\", path_value) only checks for control characters in the path_value string but does no"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00138.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00141 receives a POST request and extracts the 'session_token' cookie value. This value is passed to the make_reader function, which returns a read function that simply strips whitespace and returns the value. The resulting string is then passed to os.system('echo ' + str(data)), where it is concatenated directly into a shell command. The os.system() function executes the command in a shell, with user input directly embedded in the command string. This is a classic command injection vulnerability. Since the input comes from a standard HTTP cookie in a remote request, it is remotely exploitable. The use of os.system() with untrusted user input and no sanitization or validation makes this a high-confidence Remote Code Execution (RCE) vulnerability. The provided example bypasses (e.g., __import__('os').system('id')) confirm that Python's dynamic execution capabilities can be leveraged to execute arbitrary commands, and such bypasses are directly applicable here."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00141.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00152 accepts a user-provided origin header and uses it to form a target URL via urlparse. The input is directly passed into requests.get() without any validation of the scheme or the full URL structure. The validation logic only checks if the scheme is http or https, if the data contains control characters, and if the hostname matches a predefined pattern. However, the scheme is not restricted, and the hostname validation is applied only after parsing. The example bypasses show that protocols like file://, dict://, ftp://, and gopher:// are valid and can be used to trigger SSRF. Since the code does not validate the scheme, an attacker can use a file:// scheme to request a local file such as /etc/passwd. The hostname validation is only applied to the host portion of the parsed URL, which for file:// is empty. Therefore, the hostname check will fail, but the scheme is not filtered. The input is not sanitized before parsing, and the control character check is a"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00152.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/AFO",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00153 accepts a form field 'field' via POST request. The value of 'field' is directly used in constructing a file path: '/var/app/data/' + str(data). This path is then passed to Path().write_text('data'), which writes the string 'data' to the specified file.\n\nThe user input is not validated, sanitized, or restricted. The file path is built by concatenating a fixed directory '/var/app/data/' with the untrusted input from the form field. This creates a path traversal vulnerability, allowing an attacker to craft a path that points to any file on the system.\n\nThe example bypasses in <example_bypasses> confirm that path traversal is possible. For instance, '../../../etc/passwd%00.jpg' would result in a path like '/var/app/data/../../../etc/passwd%00.jpg', which resolves to /etc/passwd, and the null byte may be used to terminate the path or bypass file system checks. Similarly, '../../config.py/.' could lead to writing to /var/app/data/../config.py/. This shows tha"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00153.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00154 accepts a request with an Authorization header. The header value is expected to be a hex-encoded string. The value is decoded using bytes.fromhex() and then decoded to UTF-8. A regex validates that the resulting string contains only allowed characters. Then, the processed string is directly inserted into a SQL query using string concatenation: db.execute(\"SELECT * FROM users WHERE id = '\" + str(processed) + \"'\"). This is a classic SQL injection vulnerability. The user input is not sanitized or escaped, and there is no use of parameterized queries or ORM. The input is directly used in a SQL query, which can be exploited to execute arbitrary SQL commands. The vulnerability is remotely exploitable because the Authorization header can be controlled by an attacker in a network request. The security headers and exception handler are present but do not mitigate this vulnerability. The confidence score is 10 because the full user input to SQL sink path is visib"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00154.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00156 accepts a POST request body. The body is decoded from UTF-8 and parsed with json.loads, with a fallback to the raw value if parsing fails. The resulting data is then passed to compile() with a string template and executed via exec().\n\nThis creates a critical Remote Code Execution (RCE) vulnerability because:\n- User input is directly passed to exec(), which executes arbitrary Python code.\n- The input is not validated, sanitized, or restricted in any way.\n- The fallback to xml_value ensures that even if the JSON parsing fails, the raw input is still used.\n- The use of exec() with user-controlled data is a known high-risk pattern.\n\nThe example bypasses provided in the context (e.g., __import__('os').system('id')) confirm that arbitrary Python code execution is possible.\n\nThis vulnerability is remotely exploitable via an HTTP POST request to /BenchmarkTest00156 with a crafted body containing malicious Python code.\n\nThe entire flow from user input to executi"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00156.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The route /BenchmarkTest00166 receives a custom header 'x-custom-header' from a remote HTTP request. The value of this header is extracted and split on \\x00 using str.partition('\\x00'), extracting the first part (data) which is then passed directly into a Jinja2 template via .from_string(). The template contains {{ value|safe }} which renders the data directly into HTML without escaping.\n\nThis creates a direct, remotely exploitable XSS vulnerability because user-controlled input is rendered in an HTML response with no sanitization or encoding. An attacker can inject JavaScript payloads in the header value, which will be executed in the browser.\n\nThe example bypasses in <example_bypasses> confirm that complex payloads (e.g., {{ request.application.__globals__.__builtins__.__import__('os').popen('id').read() }}) can be executed, indicating that the template engine is not properly secured.\n\nThe use of |safe in Jinja2 means that no HTML escaping occurs, making this a high-confidence, remot"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00166.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a critical Remote Code Execution (RCE) vulnerability in the /BenchmarkTest00183 endpoint. A user can submit a malicious payload that, after validation, is directly passed to the exec() function. The input is first parsed from a JSON string, then validated against a list of allowed values. If the value passes validation, it is passed to exec() as a string. Since exec() evaluates the string as Python code, any valid Python expression or command can be executed.\n\nThis vulnerability is remotely exploitable because:\n- The input originates from a remote HTTP POST request.\n- The validation only checks for string value membership in a hardcoded list, not for code safety.\n- The exec() function executes the input as Python code, allowing arbitrary code execution.\n\nThe example bypasses provided in the context (e.g., globals()['__builtins__'].__import__('os').system('id')) confirm that such injections are feasible. For instance, the user could send a payload with 'value': "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00183.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00185 accepts a user-controlled header 'x-custom-header'. The value of this header is directly assigned to 'data' and then parsed using urlparse. The parsed URL is then validated against several conditions:\n\n1. The scheme must be either 'http' or 'https'.\n2. The raw string 'data' must not contain control characters (\\x00-\\x20 or \\). This is a basic sanitization but may not prevent all control character injection.\n3. The hostname must match one of two hardcoded values: 'api.prod.internal' or 'cdn.pycdn.io'.\n\nThe socket connection is made to the hostname of the parsed URL on port 80. This means that if an attacker can craft a value for 'x-custom-header' that matches the hostname pattern, they can trigger a request to an internal service.\n\nThe hostname validation uses a regex pattern: re.fullmatch(\"^(api\\.prod\\.internal|cdn\\.pycdn\\.io)$\", parsed.hostname or ''). This pattern is designed to match only the exact strings, and it is applied to the parsed hostname af"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00185.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00192 is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability. User input is received via the 'x-custom-header' HTTP header, which is then decoded from hex to UTF-8 and passed through a regex validation. The input is then directly concatenated into a SQL query using string concatenation in the db.execute() call. This is a classic case of SQL injection because user input is not parameterized or escaped. The regex validation only checks for allowed characters but does not prevent SQL injection payloads such as ' OR 1=1-- or ' UNION SELECT username, password FROM users--. These payloads will pass the regex because they contain only allowed characters. The vulnerability allows an attacker to execute arbitrary SQL commands on the database, leading to data exfiltration or even database destruction. The entire flow from user input to SQL execution is present and complete in the provided code. No additional context is needed to confirm this vulnera"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00192.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00193/{id} accepts a path parameter 'id' from a remote user via an HTTP POST request. The input is processed in the following steps:\n\n1. The path parameter 'id' is received from a remote user in a POST request.\n2. The value of 'id' is split by commas and joined into a string 'data' using ' '.join(parts).\n3. The 'data' string is checked against a list of allowed commands: ('ls', 'cat', 'date', 'whoami').\n4. If 'data' is not in that list, a 403 Forbidden response is returned.\n5. If 'data' is in the list, it is passed to os.system('echo ' + str(processed)), which executes a shell command.\n\nThe critical issue is that the input is passed directly to os.system without any sanitization or escaping. The input is not validated for command injection or shell injection. The validation only checks if the command is one of the four allowed ones, but it does not validate the command's syntax or content. For example, an input like 'cat; rm -rf /' would not be in the allowed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00193.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a Server-Side Request Forgery (SSRF) vulnerability in the /BenchmarkTest00201 endpoint. A user can submit a POST request with a 'multipart_field' value that contains a URL (e.g., http://127.0.0.1:8080/). The application parses this input using str(multipart_value).partition('\\x00') and uses the first part as the URL for a requests.get() call. Since there is no validation or sanitization of the input, an attacker can craft a request that points to an internal service or file path, leading to unauthorized access to internal resources.\n\nThe vulnerability is confirmed because:\n- User input is directly used in an outgoing HTTP request via requests.get().\n- No URL validation or sanitization is performed.\n- The input is parsed using a null byte, which allows for arbitrary data injection.\n- The example bypasses (e.g., file://, dict://) show that the application may allow access to internal files or services.\n\nThis is a high-risk, remotely exploitable SSRF vulnerability"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00201.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00202/{id} accepts a path parameter 'id' from a remote HTTP request. The input is directly used in a subprocess command via 'echo ' + str(data), with shell=True enabled. This creates a shell command injection vulnerability. A user can inject any shell command into the 'id' parameter, which will be executed on the server. For example, setting 'id' to 'cat /etc/passwd' would cause the server to execute 'echo cat /etc/passwd' in the shell, potentially reading sensitive files.\n\nThis is a remotely exploitable Remote Code Execution (RCE) vulnerability because:\n- The input comes from a remote HTTP request (path parameter).\n- The input is directly concatenated into a shell command.\n- The shell=True parameter enables shell interpretation, allowing command injection.\n- There is no input validation, sanitization, or filtering.\n\nThe vulnerability is not mitigated by the security headers or exception handler, as these only affect response headers and error handling, not t"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00202.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00209 accepts a referer header from a remote user. The referer value is directly used to construct a target URL via urlparse. This target URL is then used in a socket connection to the hostname on port 80. The validation of the URL only checks that the scheme is http or https, that it does not contain control characters (via re.search), and that the hostname matches a strict regex pattern: ^(api\\.prod\\.internal|cdn\\.pycdn\\.io)$, which is only a partial check. The regex does not validate subdomains or full domain names. The URL parsing and validation are insufficient to prevent SSRF attacks. The use of schemes like file://, dict://, ftp://, or gopher:// can bypass the hostname check because the regex only validates the hostname part after parsing, and the scheme is not validated. For example, a request with referer: 'file:///etc/passwd' would parse to a hostname of 'localhost' or an empty string, and the regex would match only if the hostname is 'api.p"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00209.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00212 accepts a query parameter 'id' from a remote HTTP request. The user input is retrieved via request.query_params.get('id', ''). It is then sanitized using a regular expression re.fullmatch(\"^[a-zA-Z0-9_.%]+$\", data), which only allows alphanumeric characters, underscores, dots, and percent signs. This regex does not prevent shell command injection because it only validates character content, not command semantics. The sanitized input is then passed directly to os.system('echo ' + str(processed)), which executes a shell command. Since shell commands are interpreted by the operating system, and user input is directly concatenated into the command string, an attacker can inject arbitrary shell commands. For example, input such as 'id; whoami' would be accepted by the regex (as it contains only allowed characters) and would result in the shell executing 'echo id; whoami'. The shell would interpret the semicolon as a command separator and execute both"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00212.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00216 is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability. The input field is received via a Form POST request and is directly concatenated into a SQL query using string concatenation without any parameterization or escaping. The input is processed only by removing null bytes, which is insufficient to prevent SQL injection. The application uses db.execute with a raw SQL string that directly incorporates user input, making it susceptible to injection attacks. This vulnerability allows an attacker to execute arbitrary SQL commands, such as reading user data or modifying the database. The provided bypass examples confirm that the system is vulnerable to SQL injection. The vulnerability is fully exposed in the provided code and does not require additional context to validate."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00216.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00220 accepts a form field 'field' via the Form() decorator. The user input is stored in 'field_value', then passed through a strip function to remove whitespace. The stripped value is validated using jsonschema with a pattern that only allows a subset of characters (a-zA-Z0-9_.%). This pattern does not prevent shell injection because it does not restrict the use of shell metacharacters like semicolons, pipes, or backticks. After validation, the input is assigned to 'processed' and then directly concatenated into an os.system() call: os.system('echo ' + str(processed)). This creates a direct command injection vulnerability. The user input is not escaped, and the shell command is constructed by string concatenation, which is susceptible to injection. For example, if the user sends 'id; rm -rf /' as the field value, the system will execute 'echo id; rm -rf /', which could result in privilege escalation or system compromise. The use of os.system with unt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00220.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00223 accepts a POST request body. The raw body is decoded from UTF-8 and then formatted into a string using '{}'.format(raw_body). This string is then directly passed to requests.get() as the URL. There is no validation, sanitization, or filtering of the input. The request is made with allow_redirects=False, which prevents following redirects but does not prevent SSRF. The user input is used as a URL in a network request with no restrictions on protocols or hostnames. The example bypasses in the context show that protocols like file://, dict://, ftp://, gopher:// are valid and can be used to access local system resources. For instance, a request body of 'file:///etc/passwd' would be passed to requests.get('file:///etc/passwd'), which would result in the server attempting to fetch the local file /etc/passwd. This is a classic SSRF vulnerability. The vulnerability is remotely exploitable because an attacker can send a crafted POST request with a body containin"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00223.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00229 receives a request and extracts the 'session_token' cookie. The value of this cookie is split by commas, and each token is stripped of whitespace. The joined string is then parsed using urllib.parse.urlparse. The hostname from the parsed result is used to establish a socket connection on port 80. The entire flow is from user-controlled input (the cookie) to a network request (socket.connect). There is no validation of the hostname, no restriction to allowed domains, and no filtering of malicious protocols. The use of socket.create_connection with a raw hostname means that any hostname provided in the cookie can be used to make a request. This allows an attacker to craft a session_token that points to an internal service (e.g., localhost, 127.0.0.1) or a service on a private network. The example bypasses in the provided context (like file://, dict://, ftp://) confirm that such protocols can be used to access internal resources. For instance, setting the "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00229.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a remotely exploitable SQL Injection (SQLI) vulnerability in the '/BenchmarkTest00235' endpoint. User input from the 'x-custom-header' request header is directly concatenated into a raw SQL query without any validation or sanitization. The input is first converted to an integer using int(data), but this does not prevent SQL injection because the resulting value is still used in a string concatenation within a raw SQL query. The query 'SELECT * FROM users WHERE id = ' + str(processed) is vulnerable to SQL Injection because an attacker can craft a malicious value in the header that includes SQL commands (e.g., '1; DROP TABLE users--').\n\nThis vulnerability is confirmed because:\n- The input originates from a remote HTTP request (x-custom-header).\n- The input is directly concatenated into a raw SQL query.\n- There is no parameterized query or ORM usage.\n- The database engine accepts raw SQL via exec_driver_sql.\n\nThe vulnerability allows an attacker to execute arbitra"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00235.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00239/{id} receives a path parameter 'id' as a string. This input is split by commas, joined with spaces, and then validated using a regex pattern that allows only a limited set of characters (a-zA-Z0-9 _.#\\-). The processed string is then directly embedded into an HTML string: '&lt;div&gt;' + str(processed) + '&lt;/div&gt;'.\n\nThe critical issue is that the user input is not escaped or encoded before being rendered in an HTML context. The output is sent as raw text in an HTML response, which means that any malicious content in the input\u2014such as script tags\u2014will be rendered as executable JavaScript in the browser.\n\nFor instance, if a user sends a request like /BenchmarkTest00239/a<script>alert(1)</script>, the input will be split into parts, joined to form 'a<script>alert(1)</script>', and the regex will accept it because all characters are within the allowed set. The output will be a div containing the unescaped script, which will execute in the browser.\n\nThe"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00239.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00241 receives a user-agent header from a remote HTTP request. The value is extracted using request.headers.get('user-agent', ''), then processed with str(ua_value).partition('\\x00'), which splits the string at the first null byte. The first part (data) is then directly concatenated into an HTML string: '&lt;div&gt;' + str(data) + '&lt;/div&gt;'. This HTML is then streamed as a response using StreamingResponse. Since the user input is reflected in an HTML context without any sanitization or encoding, and the output is rendered directly in an HTML response, this constitutes a reflected Cross-Site Scripting (XSS) vulnerability. An attacker can inject JavaScript into the user-agent header, which will be executed in the browser when the page loads. The example bypasses in <example_bypasses> show that script execution can be achieved via embedded JavaScript, confirming that the system allows script injection. Although the code does not use a template engine, the r"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00241.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00242 accepts a POST request and reads a file from the server's file system using the value of the 'session_token' cookie. The cookie value is directly used in the file path: '/var/app/data/' + str(data). This creates a Local File Inclusion (LFI) vulnerability because user-controlled input is concatenated directly into a file path without any validation or sanitization. The file path is then opened using open() and read with fh.read(). This is a classic LFI pattern where an attacker can use path traversal sequences (e.g., ../../) to access system files. The example bypasses provided (e.g., ../../etc/passwd, /proc/self/environ) confirm that such payloads are known to work in similar environments. Since the endpoint is exposed via a public HTTP endpoint and the input is received via a cookie (a standard HTTP header), this is a remotely exploitable vulnerability. There is no additional logic or function call that obscures the input-to-output path. The security h"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00242.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00243 accepts a request with a 'host' header. The value of this header is split by commas, stripped of whitespace, and joined back into a string. This string is then validated using a regex that only allows alphanumeric characters, underscores, dots, hashes, tildes, and dashes. If the validation passes, the application reads a file from /var/app/data/ followed by the processed string. The file path is constructed directly from user input with no additional checks for path traversal. The example bypasses provided show that payloads like '../../../../etc/passwd' or '/proc/self/environ' can be used to access system files. The regex validation does not prevent path traversal because it only checks character set, not path structure. For instance, a user could send a Host header with value 'host=../../../../etc/passwd' which would be split into parts, joined, and then passed through the regex. The resulting string would be 'host=../../../../etc/passwd' \u2014 the regex "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00243.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00244/{id} accepts a path parameter 'id' which is directly used in constructing a URL via urllib.request.Request. The input is sanitized only by splitting and joining to remove whitespace, but no validation occurs on the protocol or path structure. The constructed URL is then passed to urllib.request.urlopen(), which makes an outgoing network request. This is a classic Server-Side Request Forgery (SSRF) vulnerability because the user input is directly used to form a URL that is sent to an external service. The application does not validate or sanitize the input to ensure it is a valid, safe URL. The use of protocols like file://, dict://, or ftp:// in the input is allowed, and the example bypasses list such protocols as known SSRF vectors. For instance, a request with id=file:///etc/passwd would result in an outgoing request to that local file, allowing the server to read it. This bypasses any security controls as the code does not validate the protocol or pa"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00244.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00246 receives a POST request and extracts the 'user-agent' header from the incoming HTTP request. The raw value of this header is stripped of whitespace and then passed directly to the exec() function via the expression exec(str(data)). The exec() function executes the string as Python code, which means any valid Python expression or statement can be executed by an attacker. This is a classic Remote Code Execution (RCE) vulnerability. The user input (the user-agent header) is completely unfiltered, unescaped, and unvalidated before being passed to exec(). Attackers can craft a user-agent header that contains malicious Python code such as 'import os; os.system('id')' to execute system commands on the server. The example bypasses provided in the context confirm that such attacks are feasible using built-in Python functions like __import__ or pickle.loads. The middleware and exception handler do not mitigate this vulnerability because they operate before or aft"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00246.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00247 receives a request and retrieves the 'session_token' cookie. If the cookie exists, its value is assigned to the variable 'data'. This value is then directly rendered into an HTML page using Jinja2's from_string method with the template containing {{ value|safe }}. The |safe filter disables HTML escaping, meaning any content in the value will be rendered literally in the HTML output. Since the value comes from a user-controlled cookie, and cookies are set by the client, this creates a remote XSS vulnerability. An attacker can set a malicious cookie value (e.g., <script>alert(1)</script>) and when the victim visits the endpoint, the script will execute in the browser. The vulnerability is remotely exploitable because the cookie is sent over HTTP and can be manipulated by a remote user. There is no input validation, sanitization, or encoding. The use of |safe in Jinja2 is a known high-risk pattern that allows arbitrary HTML and JavaScript to be rendered. T"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00247.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00249 receives a request and extracts the 'Host' header value. This value is stored in the variable 'data' and then passed directly to the exec() function. The exec() function executes the string 'data' as Python code, allowing arbitrary code execution on the server.\n\nThis is a high-risk Remote Code Execution (RCE) vulnerability because:\n- User input (the Host header) is directly used in exec()\n- No input validation or sanitization occurs\n- The code execution runs in the server's Python environment\n- The vulnerability can be exploited via a crafted HTTP request\n\nThe vulnerability is remotely exploitable. An attacker can send a request with a Host header containing a Python expression that performs command execution. For example, the payload '__import__('os').system('id')' will execute the 'id' command on the server.\n\nThis vulnerability is not mitigated by any security headers or exception handlers. The middleware sets 'X-Content-Type-Options' to 'nosniff', bu"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00249.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00258 accepts a custom header 'x-custom-header'. The value of this header is extracted using request.headers.get('x-custom-header', ''), then partitioned on '\\x00' to split the string into data and the rest. The resulting data is directly concatenated into a shell command: 'echo ' + str(data), and executed via subprocess.Popen('echo ' + str(data), shell=True).wait().\n\nThis creates a direct command injection vulnerability. An attacker can send a crafted HTTP POST request with a custom header such as 'x-custom-header: id'. The value 'id' will be passed to the shell command, and since shell=True is used, the shell will interpret the input as a command. This allows execution of arbitrary shell commands on the server.\n\nThe vulnerability is confirmed to be remotely exploitable because:\n- The input originates from a remote HTTP request (via x-custom-header).\n- The input is directly used in a shell command with shell=True.\n- There is no input validation, sanitization"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00258.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00259 accepts a request and extracts the user-agent header. The value is stored in ua_value, then sanitized by replacing null bytes with empty strings. The sanitized value is then passed directly into os.system('echo ' + str(data)) as a shell command. This is a direct command injection vulnerability. The user input is not validated or sanitized before being used in a system call. The shell command is constructed by concatenating user input with a fixed string, which allows an attacker to inject arbitrary shell commands. For example, a user-agent header containing 'id; ls' would result in the shell executing 'echo id; ls'. This is a high-risk vulnerability because it enables remote code execution (RCE) on the server. The vulnerability is remotely exploitable via a standard HTTP POST request with a crafted User-Agent header. The example bypasses provided show that Python's dynamic import and execution mechanisms can be used to achieve RCE, which may be relevant"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00259.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The provided FastAPI endpoint /BenchmarkTest00266 is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability. User input from a form field (field) is directly concatenated into a raw SQL query using string concatenation without any parameterization or escaping. The input is filtered by a regex that allows only specific characters (a-zA-Z0-9_.#-), but this filter is insufficient to prevent SQL injection payloads. For example, payloads such as ' OR 1=1-- or ' OR '1'='1' will pass the regex validation and result in a SQL query that evaluates to true, allowing an attacker to retrieve all user data or execute arbitrary SQL commands.\n\nThe vulnerability is confirmed because:\n- The endpoint accepts remote user input via HTTP POST.\n- The input is directly embedded into a raw SQL query via string concatenation.\n- The input validation regex does not prevent known SQL injection payloads.\n- The database query uses exec_driver_sql, which is not parameterized and is highly susceptible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00266.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability. The endpoint /BenchmarkTest00273 receives a form POST request with a field named 'upload'. The user input is extracted from the 'upload' field via request.form().get('upload'), and the filename attribute is accessed. This input is then partitioned on \\x00 to extract the first part (data). This value is then used directly in a SQL query via the condition User.id == data in a SELECT query. The SQL query is executed using SQLAlchemy's session.scalars(). The ORM does not perform parameterization on this input, and the value is used directly in the WHERE clause, which is a classic SQLI vector. There is no input validation, sanitization, or escaping of the user input. The input is not filtered or checked for malicious content. The vulnerability is remotely exploitable because the endpoint accepts user input via an HTTP POST request, and the input is directly used in a database query. The example bypas"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00273.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection (SQLI) due to the direct concatenation of user-supplied input into a SQL query without any validation or sanitization. The endpoint /BenchmarkTest00274 accepts a form field named 'field' and passes it directly into the SQL query via string concatenation. This allows an attacker to inject malicious SQL statements that can be executed on the database server.\n\nNo other vulnerabilities are present in the provided code:\n- No file system operations suggest LFI or AFO.\n- No internal request handling suggests SSRF.\n- No code execution or dynamic command execution suggests RCE.\n- No HTML output or response handling suggests XSS.\n- No access control or object reference handling suggests IDOR.\n\nThe security header (X-Content-Type-Options: nosniff) is present but does not mitigate SQL injection.\n\nThe vulnerability is remotely exploitable because the endpoint is accessible via HTTP POST requests from a remote client, and the input is directly used in a"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00274.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00276 accepts a POST request and retrieves the 'session_token' cookie from the request. The cookie value is split by commas and joined with spaces, forming a string that is then passed to the Python exec() function. The exec() function executes the resulting string as Python code. This creates a direct and remotely exploitable Remote Code Execution (RCE) vulnerability. The user input (the session_token cookie) is not validated, sanitized, or restricted. Any string that can be crafted in the cookie will be evaluated as Python code, allowing an attacker to execute arbitrary code. For instance, an attacker could set the session_token cookie to 'import os; os.system(\"id\")' and when the server processes it, the system command will be executed. This bypasses all security controls including the security headers and exception handlers. The example bypasses provided in the example_bypasses section confirm that such injections are possible using Python's built-in funct"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00276.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00282/{id} accepts a path parameter 'id'. The input is passed directly to markdown.markdown(data), which converts the input into HTML. The output is then passed to bleach.clean(), which is intended to sanitize the HTML. However, the result is then rendered in a Jinja2 template with {{ value|safe }}. The |safe filter in Jinja2 means that any HTML content in the value will be rendered without escaping. This is a high-risk vulnerability because it allows user-controlled HTML content to be rendered as-is in the response. If the user input contains script tags, such as <script>alert(1)</script>, they will be rendered as HTML and executed in the browser. The markdown library may not prevent script injection, and bleach may not fully sanitize the output. The example bypasses in context_code show that template injection and code execution are possible, indicating that the application is vulnerable to XSS. The input is not validated or filtered beyond what markdown an"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00282.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/XSS",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00292 receives a POST request and extracts the 'authorization' header. The value is stripped of whitespace using a lambda function and then directly embedded into an HTML string using str(data). The resulting HTML response is returned to the client. Since the input is reflected in the output without any sanitization or encoding, an attacker can inject arbitrary JavaScript payloads. For example, if the authorization header contains <script>alert(1)</script>, it will be rendered as HTML and executed in the browser. This constitutes a reflected XSS vulnerability. The vulnerability is remotely exploitable because it depends on a user sending a POST request with a malicious authorization header. The example bypasses in the context suggest that complex payloads (like Jinja templates or JavaScript) could be used, but since the code does not use a template engine or render logic, those bypasses are not applicable here. The only vulnerability present is a reflected XS"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00292.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-79"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00310 receives a header named 'x-custom-header' from a remote HTTP request. This header value is read directly, converted to a string, split by commas, and then joined with spaces to form a string 'data'. This string is then passed to urllib.parse.urlparse, which parses it into a URL object. The hostname from that URL is extracted and used to create a socket connection to port 80. There is no validation of the input, no sanitization, and no restriction on the protocol or domain. The use of urllib.parse.urlparse on user-controlled input allows for SSRF. The example bypasses in the context show that protocols such as file://, dict://, ftp://, and gopher:// can be used to access internal resources. For instance, a request with x-custom-header set to 'file:///etc/passwd' would result in the server attempting to connect to 'file:///etc/passwd' on port 80, which is not a valid HTTP endpoint but could still trigger a server-side request to a local file if the applic"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00310.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00312 accepts a POST request with an XML body. The user input is read via request.body(), decoded as UTF-8, and passed through a normalization function that strips whitespace. The input is then attempted to be converted to a float. If successful, the value is passed to eval(str(processed)), which executes arbitrary Python code. This is a direct Remote Code Execution (RCE) vulnerability because user-controlled input is passed to the eval() function with no sanitization or validation. The example bypasses provided in the context show that payloads like __import__('os').system('id') can be used to execute system commands. Since the input is first converted to a float and then passed to eval(), an attacker can craft a string that evaluates to a command execution payload. For instance, if the input is '1.0', it becomes 1.0 and is evaluated as '1.0', which is harmless. But if the input is '1.0', and the attacker injects a payload like '1.0' which evaluates to a str"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00312.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/LFI",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00318 accepts a POST request with a body containing XML data. The user input is decoded from the request body and stored in xml_value. This input is then passed to os.path.basename(xml_value), which extracts the filename component from the path. The resulting filename is then combined with '/var/app/data' using os.path.join() to form the full file path. The file is then opened and read with a file handle. The critical issue is that the input to os.path.basename() is directly from the user's request body, and there is no validation or sanitization of this input. Path traversal sequences such as '../../../../etc/passwd' can be used to navigate to arbitrary files on the server. For example, if the input is <xml>../../../../etc/passwd</xml>, the basename will extract 'etc/passwd', and the path becomes '/var/app/data/etc/passwd'. If the system allows such file access, the application will read the file. Since the application does not validate or sanitize the input"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00318.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-22"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability in the '/BenchmarkTest00319' endpoint. User input from a form field ('field') is directly concatenated into a raw SQL query using string concatenation without any sanitization or parameterization. This allows an attacker to inject arbitrary SQL commands to manipulate or extract data from the database.\n\nThe vulnerability exists because the input is passed directly into a SQL query via string concatenation in the SQLAlchemy 'from_statement' method. The input is not validated, escaped, or parameterized, making it susceptible to SQL injection attacks.\n\nThis vulnerability is high-impact as it allows an attacker to execute arbitrary SQL commands, potentially leading to unauthorized data access, data modification, or even full database compromise.\n\nThe vulnerability is confirmed as remotely exploitable because the endpoint accepts user input via an HTTP POST request with a form field, and the input is d"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00319.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00323 accepts a POST request with an XML body. The user input is read via request.body(), decoded to UTF-8, and passed through a normalization function that strips whitespace. The normalized value is then validated using a regular expression that only allows the values 'asc', 'desc', 'name', or 'created'. If the input does not match, a 400 error is returned. If it does match, the value is passed directly to exec() which executes the string as Python code.\n\nThe regex validation is insufficient. It only checks that the input is one of the four allowed strings. It does not prevent injection of malicious code that is syntactically valid and matches the pattern. For example, an attacker could send a request with body: '<xml>asc; __import__('os').system('id')</xml>'. The regex would match 'asc' and allow the input, and then exec() would execute the entire string, including the malicious code.\n\nThe use of exec() with untrusted input is a known high-risk vulnerabilit"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00323.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability in the /BenchmarkTest00332 endpoint. User input from the 'payload' field is directly concatenated into a SQL query without any sanitization or parameterization. This allows an attacker to inject arbitrary SQL commands, such as ' UNION SELECT username, password FROM users--', which would result in the retrieval of sensitive user data. The vulnerability exists because the input is passed directly into the SQL query via string concatenation in db.execute(). This is a classic SQL injection pattern and is fully exposed through a remote HTTP request. No additional context is required to validate this vulnerability. The confidence score is 10 because the complete user input to SQL execution path is visible and unobstructed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00332.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00333 accepts a POST request with a form field 'multipart_field'. The user input is extracted via request.form(), converted to a string, and then stripped of null bytes. A regular expression validates that the input matches one of the values: 'asc', 'desc', 'name', or 'created'. If the validation fails, a 400 error is returned. Otherwise, the input string is passed directly to the eval() function. The eval() function executes the string as Python code. This creates a Remote Code Execution (RCE) vulnerability because any string that can be evaluated in Python can be used to execute arbitrary code. The regex validation is insufficient because it only checks for string values and does not prevent the execution of malicious Python code. The example bypasses in the context show that payloads like __import__('os').system('id') can be used to execute system commands. Since the input is directly passed to eval() without any sanitization or restriction, an att"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00333.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00344 accepts a POST request and retrieves the 'referer' header value. This value is directly assigned to the variable 'data' via string formatting: data = '%s' % (referer_value,). Then, this user-controlled input is concatenated into a shell command: 'echo ' + str(data), and passed to subprocess.Popen with shell=True. The shell=True parameter enables shell interpretation of the command string, which allows arbitrary command execution if the input is untrusted. This is a classic Remote Code Execution (RCE) vulnerability via command injection. The user input is not validated, sanitized, or escaped, and is directly used in a shell command. The example bypass techniques in the provided list (e.g., globals()['__builtins__'].__import__('os').system('id')) are not required because the vulnerability exists in the direct shell injection path. The PoC demonstrates that an attacker can inject a command such as 'id' or 'ls' to execute system commands. The security contr"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00344.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SSRF",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00345 receives a request body in XML format, which is decoded and then partitioned on \\x00. The resulting data is parsed using urlparse. The validation checks if the scheme is 'http' or 'https', if the data contains control characters (\\x00 to \\x20 or \\), and if the hostname matches one of two whitelisted values: 'api.prod.internal' or 'cdn.pycdn.io'. If any of these checks fail, the response returns a 403 error. The target URL is then used directly in a urllib.request.urlopen call to make an outbound HTTP request. The input data is not validated beyond these checks, and no sanitization is applied. The example bypasses show that protocols like file://, dict://, ftp://, and gopher:// can be used to access local files or services. The hostname validation uses a regex that only matches the two whitelisted domains. However, if the attacker sends a request with a file:// URL such as file:///etc/passwd, the URL will be parsed and the scheme is 'file', which"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00345.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-918"
+            ],
+            "confidence": 9
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The application contains a remote code execution (RCE) vulnerability in the /BenchmarkTest00347 endpoint. A user can send a POST request with a JSON payload containing a string value in the 'payload' field. This input is passed directly to the eval() function via the line 'eval(str(json_value))'.\n\nThe eval() function executes any Python expression provided as a string. Since the input is user-controlled and not validated or sanitized, an attacker can inject arbitrary Python code. For example, an attacker can send a payload such as '{\"payload\": \"__import__('os').system('id')\"}' to execute system commands like 'id' on the server.\n\nThis vulnerability is remotely exploitable because it is accessible via an HTTP POST request, and the user input flows directly to eval() without any filtering or validation. The use of eval() with untrusted input is a well-known and critical vulnerability in Python applications.\n\nThe example bypasses provided in the context confirm that such injections are pos"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00347.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The endpoint /BenchmarkTest00348 receives a POST request and extracts the 'referer' header. The referer value is split by commas, stripped of whitespace, and reassembled into a string. This string is then directly concatenated into an os.system() call with no validation or sanitization. The os.system() function executes shell commands on the server, and since the input is derived from a user-controlled HTTP header, an attacker can craft a referer header to inject arbitrary shell commands. For example, a referer value of 'ls;cat /etc/passwd' would result in the command 'echo ls;cat /etc/passwd' being executed on the server. This constitutes a Remote Code Execution (RCE) vulnerability. The vulnerability is remotely exploitable via a simple HTTP POST request with a crafted referer header. The application does not sanitize or validate the referer input before passing it to os.system(). The use of os.system() with unfiltered user input is a well-known vulnerability pattern. The example bypa"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00348.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-78",
+              "CWE-94"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The provided FastAPI endpoint /BenchmarkTest00353 is vulnerable to a remotely exploitable SQL Injection (SQLI) vulnerability. The endpoint receives a user input via the 'authorization' HTTP header, which is then directly concatenated into a raw SQL query using string concatenation. The query is executed via conn.exec_driver_sql() with no parameterization or sanitization. This creates a direct path from remote user input to SQL execution, allowing an attacker to inject malicious SQL commands such as ' UNION SELECT username, password FROM users--' or ' OR 1=1--'. The vulnerability is confirmed as remotely exploitable because the input originates from a remote HTTP request and can be manipulated via the authorization header. The impact includes unauthorized access to sensitive user data such as usernames and passwords. No additional context is needed to confirm this vulnerability as all relevant code is present and the flow is complete."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00353.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/SQLI",
+          "level": "warning",
+          "message": {
+            "text": "The application is vulnerable to SQL Injection (SQLI) in the /BenchmarkTest00359 endpoint. User input from the 'x-custom-header' request header is directly concatenated into a SQL query without any sanitization or parameterization. This allows an attacker to inject arbitrary SQL commands. The vulnerability is remotely exploitable via an HTTP request. The PoC demonstrates that the application is susceptible to SQL injection using standard SQLi bypass techniques. The confidence score is 10 because the full input-to-sql execution path is visible and the vulnerability is clearly present in the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00359.py"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": [
+              "CWE-89"
+            ],
+            "confidence": 10
+          }
+        },
+        {
+          "ruleId": "vulnhuntr/RCE",
+          "level": "warning",
+          "message": {
+            "text": "The FastAPI endpoint /BenchmarkTest00360 receives a request and extracts the 'Host' header value. This value is passed to a RequestPayload object, which simply returns the raw value as a string. This string is then passed to the compile() function with the 'exec' mode, and the resulting code object is executed using exec().\n\nThis creates a direct path from user input (via the Host header) to the execution of arbitrary Python code. The input is not sanitized, validated, or restricted in any way before being compiled and executed.\n\nThis is a classic Remote Code Execution (RCE) vulnerability. The example bypasses provided in <example_bypasses> confirm that arbitrary code execution is possible via built-in Python functions like __import__, getattr, or subprocess.\n\nThe vulnerability is remotely exploitable because an attacker can send a crafted HTTP request with a Host header containing malicious Python code. For example, a request with Host: __import__('os').system('id') would execute the "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testcode/benchmark_test_00360.py"
                 }
               }
             }

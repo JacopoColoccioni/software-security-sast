@@ -1,0 +1,15 @@
+{
+  "caso": "00352",
+  "file": "case_00352.py",
+  "categoria": "xss",
+  "vulnerabile": "false",
+  "giro": 10,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 867.3,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-18T12:01:48"
+}

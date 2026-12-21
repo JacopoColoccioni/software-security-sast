@@ -1,0 +1,60 @@
+[-] Response validation failed
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 43, in _validate_response
+    return response_model.model_validate_json(response_text)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\pydantic\main.py", line 847, in model_validate_json
+    return cls.__pydantic_validator__.validate_json(
+pydantic_core._pydantic_core.ValidationError: 5 validation errors for Response
+analysis
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+poc
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+confidence_score
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+vulnerability_types
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+context_code
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 43, in _validate_response
+    return response_model.model_validate_json(response_text)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\pydantic\main.py", line 847, in model_validate_json
+    return cls.__pydantic_validator__.validate_json(
+pydantic_core._pydantic_core.ValidationError: 5 validation errors for Response
+analysis
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+poc
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+confidence_score
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+vulnerability_types
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+context_code
+  Field required [type=missing, input_value={'scratchpad': "1. Initia...M users WHERE name = '"}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\Scripts\vulnhuntr.exe\__main__.py", line 5, in <module>
+    sys.exit(run())
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\__main__.py", line 395, in run
+    initial_analysis_report: Response = llm.chat(user_prompt, response_model=Response)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 73, in chat
+    response_text = self._validate_response(response_text, response_model) if response_model else response_text
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 46, in _validate_response
+    raise LLMError("Validation failed") from e
+vulnhuntr.LLMs.LLMError: Validation failed

@@ -1,0 +1,15 @@
+{
+  "caso": "00193",
+  "file": "case_00193.py",
+  "categoria": "cmdi",
+  "vulnerabile": "false",
+  "giro": 3,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "errore",
+  "tentativi": 2,
+  "codice_uscita": 1,
+  "secondi": 1415.0,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-17T13:28:29"
+}

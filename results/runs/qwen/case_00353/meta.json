@@ -1,0 +1,15 @@
+{
+  "caso": "00353",
+  "file": "case_00353.py",
+  "categoria": "cmdi",
+  "vulnerabile": "true",
+  "giro": 10,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 198.8,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-16T15:23:35"
+}

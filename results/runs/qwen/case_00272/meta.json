@@ -1,0 +1,15 @@
+{
+  "caso": "00272",
+  "file": "case_00272.py",
+  "categoria": "ssrf",
+  "vulnerabile": "true",
+  "giro": 6,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 228.6,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-16T10:40:22"
+}

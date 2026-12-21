@@ -1,0 +1,15 @@
+{
+  "caso": "00344",
+  "file": "case_00344.py",
+  "categoria": "cmdi",
+  "vulnerabile": "true",
+  "giro": 9,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 175.5,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-18T10:29:16"
+}

@@ -1,0 +1,15 @@
+{
+  "caso": "00323",
+  "file": "case_00323.py",
+  "categoria": "codeinj",
+  "vulnerabile": "false",
+  "giro": 9,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 285.4,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-18T10:41:07"
+}

@@ -1,0 +1,15 @@
+{
+  "caso": "00118",
+  "file": "case_00118.py",
+  "categoria": "xss",
+  "vulnerabile": "false",
+  "giro": 4,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "errore",
+  "tentativi": 2,
+  "codice_uscita": 1,
+  "secondi": 4190.1,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-17T16:11:09"
+}

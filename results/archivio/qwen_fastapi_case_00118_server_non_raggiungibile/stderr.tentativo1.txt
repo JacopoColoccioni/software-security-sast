@@ -1,0 +1,79 @@
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_transports\default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\connection.py", line 103, in handle_request
+    return self._connection.handle_request(request)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\http11.py", line 136, in handle_request
+    raise exc
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\http11.py", line 106, in handle_request
+    ) = self._receive_response_headers(**kwargs)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\http11.py", line 177, in _receive_response_headers
+    event = self._receive_event(timeout=timeout)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_sync\http11.py", line 217, in _receive_event
+    data = self._network_stream.read(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_backends\sync.py", line 126, in read
+    with map_exceptions(exc_map):
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ReadTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_base_client.py", line 982, in request
+    response = self._client.send(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_transports\default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 138, in send_message
+    return self.client.chat.completions.create(**params)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_utils\_utils.py", line 286, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\resources\chat\completions\completions.py", line 1147, in create
+    return self._post(
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_base_client.py", line 1259, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\openai\_base_client.py", line 1000, in request
+    raise APITimeoutError(request=request) from err
+openai.APITimeoutError: Request timed out.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "C:\Users\coloc\AppData\Local\Programs\Python\Python310\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\Scripts\vulnhuntr.exe\__main__.py", line 5, in <module>
+    sys.exit(run())
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\__main__.py", line 464, in run
+    secondary_analysis_report: Response = llm.chat(vuln_specific_user_prompt, response_model=Response)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 68, in chat
+    response = self.send_message(messages, max_tokens, response_model)
+  File "C:\Progetti\software-security-sast\.venv-vulnhuntr\lib\site-packages\vulnhuntr\LLMs.py", line 140, in send_message
+    raise APIConnectionError("The server could not be reached") from e
+vulnhuntr.LLMs.APIConnectionError: The server could not be reached

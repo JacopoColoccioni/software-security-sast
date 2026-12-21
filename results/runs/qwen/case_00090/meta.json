@@ -1,0 +1,15 @@
+{
+  "caso": "00090",
+  "file": "case_00090.py",
+  "categoria": "sqli",
+  "vulnerabile": "false",
+  "giro": 5,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "errore",
+  "tentativi": 2,
+  "codice_uscita": 1,
+  "secondi": 262.4,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-16T09:06:09"
+}

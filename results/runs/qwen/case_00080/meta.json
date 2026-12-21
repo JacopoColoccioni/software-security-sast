@@ -1,0 +1,15 @@
+{
+  "caso": "00080",
+  "file": "case_00080.py",
+  "categoria": "xss",
+  "vulnerabile": "true",
+  "giro": 2,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 482.3,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-15T12:00:58"
+}

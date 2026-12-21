@@ -1,0 +1,15 @@
+{
+  "caso": "00314",
+  "file": "case_00314.py",
+  "categoria": "ssrf",
+  "vulnerabile": "false",
+  "giro": 9,
+  "provider": "qwen",
+  "modello": "qwen-vuln",
+  "stato": "ok",
+  "tentativi": 1,
+  "codice_uscita": 0,
+  "secondi": 177.2,
+  "secondi_attesa_rate_limit": 0,
+  "fine": "2026-12-16T14:59:09"
+}
