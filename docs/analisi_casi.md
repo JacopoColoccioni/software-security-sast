@@ -1,10 +1,12 @@
-# Analisi dei casi sbagliati — giro 1
+# Analisi dei casi sbagliati — giro 1 di Flask
+
+> **Nota.** Le schede riguardano il primo giro di Flask (12 casi).
 
 Per ogni caso in cui uno strumento si discosta dalla verità del benchmark: cosa ha detto
 lo strumento, cosa fa davvero il codice, perché sbaglia. Codice dei casi in
 `external/BenchProctor/Benchmarks/standalone/python/flask/testcode/benchmark_test_NNNNN.py`;
 rapporti dei modelli in `results/runs/<provider>/case_NNNNN/`.
-La cartella `external/` non è nel repository: si ricrea con lo sparse checkout descritto nel README (commit 1861ecb).
+La cartella `external/` non è nel repository: si ricrea con lo sparse checkout descritto nel README.
 
 ## Gemini
 
@@ -185,3 +187,40 @@ problema (code injection nel template, che qui non esiste perché il template è
 quindi lo scorer non la conta come XSS.
 **Verifica:** `<script>alert(1)</script>` viene reso senza escaping; `{{7*7}}` resta testo.
 **Tipo di errore:** limite dello scoring (CWE diversa).
+
+## Gli stessi schemi sui 120 casi
+
+Le schede coprono 12 casi di un solo framework. Qui si controlla se gli schemi trovati compaiono anche nei
+conteggi per categoria sui 120 casi di Flask e di FastAPI (tra parentesi Flask / FastAPI). Sono
+corrispondenze con i numeri, **non** una rilettura dei rapporti: non è stato verificato caso per caso che la causa
+sia quella delle schede.
+
+**Semgrep segnala l'API pericolosa a prescindere dalla sanitizzazione** (schede 00001, 00083, 00012).
+Su `cmdi` e `codeinj` segnala tutti i casi: 10 su 10 dei sicuri in entrambe le categorie e in entrambi i
+framework (FPR 100%, Score 0). Coerente con le regole che scattano sull'uso di `subprocess` ed `exec`.
+
+**Semgrep ha punti ciechi e limiti dello scoring** (schede 00009, 00026, 00035). Su `pathtraver` e `ssrf`
+non produce nessun vero positivo valido (0 su 10 in entrambi i framework). La scheda 00009 mostra che per
+`ssrf` una regola scatta ma con una CWE diversa e non viene contata; la 00026 che per la cancellazione di
+file non esiste nessuna regola.
+
+**Gemini propone attacchi che il codice blocca o debolezze diverse da quella misurata** (schede 00010,
+00059, 00035). I suoi falsi allarmi sono concentrati dove ci sono controlli e percorsi sanitizzati: su
+`pathtraver` segnala 7 casi sicuri su 10 (6 su FastAPI), su `ssrf` 6 su 10 (10 su 10 su FastAPI), su `xss` 6
+su 10 (4 su FastAPI); su `cmdi` e `codeinj` quasi nessuno (0-1). Trova invece quasi tutti i casi vulnerabili
+(un solo falso negativo su Flask, nessuno su FastAPI).
+
+**Qwen non riconosce la sanitizzazione della libreria e certe operazioni** (schede 00025, 00012, 00026).
+- `sqli`: segnala 9 casi sicuri su 10 su Flask e 7 su 10 su FastAPI (Score -20 e 0). Coerente con la
+  scheda 00025, dove una query parametrizzata con SQLAlchemy viene scambiata per una concatenazione.
+- `pathtraver`: 4 falsi negativi su 10 in entrambi i framework, coerente con la scheda 00026 (la
+  cancellazione di file non viene riconosciuta come operazione pericolosa).
+- Falsi allarmi anche su `cmdi` (4 / 3), `xss` (4 / 5), `ssrf` (3 / 6), `pathtraver` (5 / 4) e, su FastAPI,
+  `codeinj` (5). Rispetto a Gemini, Qwen ha più falsi allarmi su `cmdi` e `sqli` in entrambi i framework (e
+  su `codeinj` e `xss` in FastAPI), meno su `pathtraver` e `ssrf`.
+- Non rispetta il formato richiesto da Vulnhuntr in 8 casi su 120 su Flask e 10 su FastAPI
+  (`Validation failed`), che contano come "nessun rilevamento" se non esiste alcun rapporto valido.
+
+**Limiti di questa sezione.** Le schede riguardano 12 casi di Flask: non ci sono schede per i casi di
+FastAPI né per gli altri 108 casi di Flask. I conteggi per categoria dicono dove gli strumenti sbagliano, non
+perché sbagliano.
